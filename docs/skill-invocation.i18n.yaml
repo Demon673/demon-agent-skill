@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write docs/skill-invocation.md
-skill-invocation.md: 92dd5ab112591221e95914a47ace0ea3a0e237ef
-skill-invocation.zh.md: f9a4aa632d5b76919ba3c689d7b3678e3f930bf0
+skill-invocation.md: 89345a6cb054e573a6573516bc8b3aa6ad6e802e
+skill-invocation.zh.md: 811e65b46187f70e5f48a410a00945b0da61694a

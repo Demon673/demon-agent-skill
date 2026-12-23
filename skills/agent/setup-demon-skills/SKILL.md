@@ -38,7 +38,7 @@ Read what exists; do not assume:
 
 - **Agent Note tree**: if `.agents/notes/` is absent, create the lifecycle and class directories and a short `README.md` stating the note format — `# Agent Note: <title>` / `Status: <status>`, a first `## Problem` section, then `## Decision` / `## Alternatives considered` / `## Consequences`.
 - **Bilingual pairing**: if no pairing convention exists, record the triplet rule and both switcher lines in a short `docs/i18n/README.md`.
-- **Documentation standard**: if absent, create a short `docs/AGENTS.md` stating the tutorial/reference forms, the one-home-per-fact taxonomy, word budgets, and the slop checklist; `doc-standards` owns the workflow that applies it.
+- **Documentation standard**: if absent, create a short `docs/AGENTS.md` stating the tutorial/reference forms, the one-home-per-fact taxonomy, document budgets and the slop checklist. `doc-standards` owns the workflow that applies it.
 - **Session discipline**: append the five standing-order lines to the root `AGENTS.md`:
 
 ```
@@ -49,7 +49,8 @@ Destructive or irreversible actions (deletions, history rewrites, force-push) re
 Own small tasks; reuse valid context; delegate substantial independent work. Default: 2–3 active subagents, descendants included; ask before exceeding three. Prioritize fixes and observable real-entry acceptance.
 ```
 
-- **Documentation budget gate**: copy this skill's `scripts/verify-doc-budgets.mjs` into the host's `scripts/` and `scripts/doc-budgets.manifest.template.json` to `scripts/doc-budgets.manifest.json`; then adjust the ceilings to the host's always-loaded docs. The gate runs as `node scripts/verify-doc-budgets.mjs`, and `--list` prints the table.
+- **Documentation budget gate**: copy this skill's `scripts/verify-doc-budgets.mjs` into the host's `scripts/` and `scripts/doc-budgets.manifest.template.json` to `scripts/doc-budgets.manifest.json`. Set positive integer ceilings for the host's always-loaded docs. Run `node scripts/verify-doc-budgets.mjs` to enforce them or add `--list` to inspect totals.
+  - Document the gate's budget units separately from model tokens. After NFC normalization, split at whitespace. Each Han, Hiragana, Katakana or Hangul letter (Unicode Script_Extensions) counts as one unit. In a chunk containing these letters, count each remaining run once unless it consists only of punctuation or combining marks. Every other chunk counts once, including standalone punctuation. `API中文 v2` costs four units.
 - **Change-scope tool**: copy this skill's `scripts/change-scope.mjs` into the host's `scripts/`; `pre-push-checks` runs `node scripts/change-scope.mjs --base <ref>` (optionally with `--head <ref>`) to report the committed and worktree scope of a change.
 - **Git hooks**: copy this skill's `scripts/lefthook.template.yml` to the host's `lefthook.yml` and `scripts/install-lefthook.mjs` into its `scripts/`. Merge with existing jobs rather than replacing them. The default template checks staged whitespace using Git alone. When the host provides documentation gates, follow [the optional hook setup](references/git-hooks.md) before enabling their jobs. Once lefthook is available, activate with `node scripts/install-lefthook.mjs`.
 - **Record the pointers**: add a line to the root `AGENTS.md` pointing at the note rules, the pairing contract, the documentation standard, and the session discipline.

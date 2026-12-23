@@ -55,4 +55,10 @@ Translate legacy references in scripts, locks and older copies of `ask-demon` us
 
 Run `python scripts/check_skill_visibility.py --json` with PyYAML from the repository root to inspect declarations. Add `--project <fixture> --expect compare-visuals` to compare known skills in a test project. Repeat `--expect` for required names. Either project directory satisfies a name. Check each target directory separately for host coverage.
 
-Test fresh sessions with an unnamed matching request, an unrelated request and a named command. In disposable copies keep metadata intact and replace each body with a unique response token. Record selection attempts, returned tokens and blocked reads separately. Then test real outputs with the original bodies. A token proves access only.
+## Optional selection trials
+
+Run `python scripts/skill_trials.py` to preview 54 cases without invoking a model. With a trusted checkout and an authenticated test profile, run `python scripts/skill_trials.py --live codex --model MODEL_ID`. Substitute `claude` or `agy` and the model ID for that host. Each invocation spends quota on 18 separate CLI sessions. Use a profile free of overlapping global skills. If you omit the ID, the host chooses its default and model stability may be unverifiable.
+
+Each trial starts a fresh Git project with no project skills, the Roblox trio or the full catalog. Order rotates across three repetitions of a Python expression and a Roblox focus question. Project copies keep discovery metadata and use random response tags in place of real bodies. This measures discovery and exact short answers. Use the original skills for task-quality evaluation.
+
+Each JSON line distinguishes staged names (`entries`), matching names reported by the host (`visible`), observed requests (`attempts`) and returned tags (`loaded`). A tag confirms access. Its absence leaves loading uncertain. A blocked run has no score. Null fields indicate unavailable telemetry. Compare input and cache-read medians within one host, model and task. Hosts account for cache reads differently, so keep the fields separate. Local tests exercise the offline plan and response parsing only.

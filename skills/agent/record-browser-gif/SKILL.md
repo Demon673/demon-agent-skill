@@ -1,20 +1,20 @@
 ---
 name: record-browser-gif
-description: Record browser or Web UI interaction demos as optimized GIFs and publish authorized PR media through the repository host's native attachments. Use for requested browser demos and pull requests with user-visible GUI changes.
+description: Record a requested browser or Web UI demo as a local GIF. Attach it only with authorization for the target PR.
 ---
 
 # Record Browser GIF
 
-A UI change can warrant suggesting a demo. Start recording only when the task calls for visual evidence.
+Record a local GIF only for a requested browser or Web demo. Native Roblox, desktop and console UI reviews need no GIF and must not start capture. A Web PR alone grants no permission to record or upload.
 
-Produce a short, truthful UI demonstration as a local GIF, and — only when the task includes attaching it to a pull request — publish it through the [attachment workflow](references/publish.md). Use the available browser-control workflow. When it exposes video capture, record the same controlled context through video; otherwise capture verified states as screenshots. Use the bundled encoder for trimming, playback speed, final hold, dimensions, and size.
+Use the available browser-control workflow. When it exposes video capture, record the same controlled context through video. Otherwise capture verified states as screenshots. Use the bundled encoder for trimming, playback speed, final hold, dimensions, and size.
 
-For requested PR evidence, record the actual branch and data flow. Identify fixtures, mode flags and the demonstrated revision. Follow [publication checks](references/publish.md) only when attachment to that PR is explicitly authorized.
+For requested PR evidence, record the actual branch and data flow. Identify fixtures, mode flags and the demonstrated revision.
 
 ## Keep recording separate from publication
 
 - Recording produces local video or screenshots and one `.gif` artifact only; it never mutates remote state.
-- Publication uploads the GIF to the repository host's native attachment storage and embeds its returned URL in the pull request body. Perform it only when the task includes attaching the GIF to a pull request.
+- Require explicit authorization for the target PR before [uploading and embedding the GIF](references/publish.md) through the repository host's native attachments.
 - Preserve the requested recording conditions. A real-server or real-API demo must not use fixture queries, mock transports, synthetic event injection, or test-only hooks. If credentials or the server are unavailable, report that limitation instead of substituting a fixture.
 - Never read or expose credential values. Use the application's normal configuration path and a benign demonstration prompt.
 

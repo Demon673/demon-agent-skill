@@ -2,14 +2,15 @@
 
 [English](README.md) | 中文
 
-查看 Codex、Claude Code 和 Antigravity 的[技能可见性与调用方式（英文）](docs/skill-invocation.md)及[中文版](docs/skill-invocation.zh.md)。在业务项目根目录任选一行，分别用于交互选择、安装 Roblox 组或单装视觉验收。
+查看 Codex、Claude Code 和 Antigravity 的[技能可见性与调用方式（英文）](docs/skill-invocation.md)及[中文版](docs/skill-invocation.zh.md)。在业务项目根目录任选一行，依次为交互选择、Roblox 游戏、后端服务和 Web 界面。桌面通知由个人选装。仅 Web 示例包含浏览器录制。
 
 ## 快速开始
 
 ```bash
 npx skills@latest add Demon673/demon-agent-skill --project
 npx skills@latest add Demon673/demon-agent-skill --project --skill 'roblox-*'
-npx skills@latest add Demon673/demon-agent-skill --project --skill compare-visuals
+npx skills@latest add Demon673/demon-agent-skill --project --skill audit-implicit-state-machines pre-push-checks
+npx skills@latest add Demon673/demon-agent-skill --project --skill compare-visuals record-browser-gif
 ```
 
 提交 `skills-lock.json`，在新检出目录运行 `npx skills@latest install --frozen-lockfile` 恢复。升级时重跑 add 并检查锁文件。跳过项目已有的同名技能。CLI 别名可能保留旧的默认调用名。保留本地 `compare-images` 调用，安装后刷新会话。

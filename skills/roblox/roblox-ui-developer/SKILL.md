@@ -5,18 +5,14 @@ description: Use to build or review Roblox HUDs, menus, shops, and inventories, 
 
 # Roblox UI Developer
 
-## Read the visual language before designing
+## Start with the project's UI
 
-- Inventory the existing interfaces: the `ScreenGui`s under `StarterGui`, their naming, fonts, palette, icon family, spacing, corners, strokes, and tween timing.
-- Extend that language. Where none exists, define one small token ModuleScript and read from it.
-- Capture the current screens before changing them when possible. Otherwise use supplied views or inspect the authored hierarchy and record the missing visual baseline. Take names from the project.
+Follow repository instructions first, then the project's UI skill, workflow and component contracts. Use the platform checks below in every case. Raise any conflict with a Roblox constraint before changing the design.
 
-## Keep the hierarchy authored
-
-- `StarterGui` holds the authored template; Roblox clones it into each player's `PlayerGui`.
-- Author the shell as named, editable Instances that read clearly in Explorer. Procedural creation carries the genuinely data-driven repetition — grid cells, list rows — and one small controller carries the behaviour.
-- For React Lua or Fusion screens, edit the components that generate the UI. Keep state local to small components. For `.ts` or `.tsx` compiled by `rbxtsc`, rebuild from source. Native Luau components use the project's Luau workflow.
-- Decide `ResetOnSpawn` per screen, and reacquire the clone from `PlayerGui` after a respawn.
+- Inspect the current screens or supplied views for naming, fonts, palette, icons, spacing, corners, strokes and motion. If unavailable, inspect the source and note the missing visual baseline.
+- Reuse existing components and theme tokens. For a TSX shop, edit the shop component and rebuild with `rbxtsc`. For React Lua or Fusion, follow the project's source and mounting conventions. Avoid parallel templates or token libraries.
+- Without a project kit or mounting convention, author a named, editable `ScreenGui` shell in `StarterGui`. Generate repeating cells or rows from data. Use a small token ModuleScript only when no design tokens exist.
+- Check `ResetOnSpawn` per screen. After respawn, verify the component remount or reacquire the active clone from `PlayerGui` and release obsolete connections.
 
 ## Lay out for the smallest and the largest screen
 
@@ -55,7 +51,7 @@ Read `references/input-selection-motion.md` for the modal focus recipe, the depr
 | A controller cannot move at all | no initial selection | set `SelectedObject`, then define the neighbour graph |
 | Focus escapes a modal | the modal is not a selection group | `SelectionGroup` plus `SelectionBehavior… = Stop`; restore selection on close |
 | Connections and tweens climb over time | the screen rebinds without teardown | own connections per screen lifetime; disconnect and cancel on close |
-| Explorer shows one giant script | the whole interface is procedural | author the shell; generate only the repeated cells |
+| Native template hidden in a giant script | the whole interface is procedural | author the native shell and generate only repeated cells |
 | The result looks generated | decoration standing in for hierarchy | remove the effects; fix alignment, nesting, density, and component roles |
 
 ## Verify

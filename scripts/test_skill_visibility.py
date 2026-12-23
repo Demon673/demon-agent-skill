@@ -44,6 +44,25 @@ class VisibilityTests(unittest.TestCase):
             self.assertEqual(len(entries), len(rows))
             self.assertEqual({entry[1].strip(" `"): entry[2].strip() for entry in entries}, modes)
 
+    def test_project_examples_select_only_the_intended_skills(self):
+        import fnmatch
+        import shlex
+        catalog = {row["name"] for row in visibility.inspect()["skills"]}
+        for filename in ("README.md", "README.zh.md"):
+            examples = (visibility.SOURCE.parent / filename).read_text(encoding="utf-8")
+            groups = []
+            for line in examples.splitlines():
+                if line.startswith("npx skills@latest add ") and " --skill " in line:
+                    args = shlex.split(line)
+                    self.assertIn("--project", args)
+                    patterns = args[args.index("--skill") + 1:]
+                    groups.append({name for pattern in patterns for name in fnmatch.filter(catalog, pattern)})
+            self.assertEqual(groups, [
+                {"roblox-ui-developer", "roblox-luau-developer", "roblox-typescript-developer"},
+                {"audit-implicit-state-machines", "pre-push-checks"},
+                {"compare-visuals", "record-browser-gif"},
+            ])
+
     def test_visibility_flags_are_independent(self):
         row = visibility.inspect(self.source)["skills"][0]
         self.assertEqual((row["Codex"], row["Claude"], row["Antigravity"]),

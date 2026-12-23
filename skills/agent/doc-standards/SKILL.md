@@ -44,7 +44,7 @@ Verify operational claims against the current source and exercise the documented
 
 After the structural pass, hunt the standard's slop checklist with the cheapest probes first. Verify and fetch the live base when reviewing a change, then run the repository's change-scope tool, when present, to identify committed and dirty paths before applying semantic judgment. After a retarget or base merge, rerun the report and audit prose introduced by the new base.
 
-1. Measure: the repository's budget gate with its list flag, then `git ls-files '*.md' ':(exclude,glob)**/vendor/**' -z | xargs -0 wc -w | sort -rn | head -30` to spot unbudgeted outliers.
+1. Measure against the host's budget gate in list mode. Use the same units for unbudgeted documents. Whitespace counts alone can hide long passages in languages without word spaces.
 2. Hunt reasoning-transcript leakage — narrated history, dead design-session citations, review choreography, control-flow narration, test walkthroughs — using the session-residue checks in `prose-standard` when available. Preserve resolvable issue citations, protocol versions and live state descriptions. Preserve only a non-obvious contract or durable rationale; the same rationale repeated beside sibling methods keeps one home.
 3. Hunt duplication by grepping distinctive phrases. Keep one home and replace other copies with links.
 4. Replace hand-written catalogs, test/status inventories, and JSDoc restatements with the authoritative tree, script, or generated reference.
@@ -61,4 +61,4 @@ Apply the ordered relocate-condense-raise policy in the repository's documentati
 
 ## Validation and PR hygiene
 
-Run at least the repository's documentation gates, lint, and `git diff --check`; JSDoc changes may regenerate catalogs. If a paired doc changed, follow the repository's lightweight pairing routine and re-record with the pairing gate's write flag. The PR body should give word deltas, explain any deliberately long exception, and list checks.
+Run at least the repository's documentation gates, lint, and `git diff --check`; JSDoc changes may regenerate catalogs. If a paired doc changed, follow the repository's lightweight pairing routine and re-record with the pairing gate's write flag. The PR body should report changes in the host’s budget units, explain any deliberately long exception, and list checks.

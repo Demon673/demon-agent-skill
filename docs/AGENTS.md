@@ -39,7 +39,9 @@ Placement: rationale → Agent Notes; procedures → the owning skill or README;
 - **Write directly.** Name actors and facts. Reserve emphasis for the clause that changes behavior. Prefer the exact check, file, or rule over a metaphor.
 - **Cross-reference with relative Markdown links**, never bare filenames or note numbers.
 
-## Word budgets
+## Document budgets
+
+Budget units measure text size independently of model tokenizers. Normalize to NFC and split on whitespace. Each Han, Hiragana, Katakana or Hangul letter counts once, including supplementary characters. In a chunk containing these letters, count each intervening or outer run once unless it contains only punctuation or combining marks. Other chunks count once even for standalone punctuation. `API中文 v2` costs four units.
 
 Budgets are guardrails, not reduction targets. Keep the always-loaded files small and push detail behind pointers:
 

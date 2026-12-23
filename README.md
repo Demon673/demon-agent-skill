@@ -6,12 +6,13 @@ Shared skills for Codex, Claude Code and Antigravity. See [visibility and invoca
 
 ## Quick start
 
-From your project root, choose interactively, install Roblox skills or select visual acceptance alone.
+Run one line from your project root for interactive selection, Roblox games, backend services or Web UI, respectively. Keep desktop notifications personal. Only the Web example includes browser recording.
 
 ```bash
 npx skills@latest add Demon673/demon-agent-skill --project
 npx skills@latest add Demon673/demon-agent-skill --project --skill 'roblox-*'
-npx skills@latest add Demon673/demon-agent-skill --project --skill compare-visuals
+npx skills@latest add Demon673/demon-agent-skill --project --skill audit-implicit-state-machines pre-push-checks
+npx skills@latest add Demon673/demon-agent-skill --project --skill compare-visuals record-browser-gif
 ```
 
 Commit `skills-lock.json`. Restore with `npx skills@latest install --frozen-lockfile`. Repeat add to upgrade and inspect the lock diff. Skip project-owned names. CLI aliases can retain stale default prompts. Keep local `compare-images` callers. Refresh the session after installation.

@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   node scripts/verify-translation-pairing.mjs --write .agents/notes/implemented/bug-fix/2026-12-24-consumer-skill-boundaries.md
+2026-12-24-consumer-skill-boundaries.md: 5cdd7219171dab4186c9a2512b2b60fceb560526
+2026-12-24-consumer-skill-boundaries.zh.md: 37a45d97120b9926eee80b51f0c96583f3e0c926

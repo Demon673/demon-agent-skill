@@ -41,7 +41,7 @@ A whole-repository pass when asked to govern, standardize, or audit the reposito
 1. **Foundation** — the root `AGENTS.md` pointer, the documentation standard, the Agent Note tree, the bilingual pairing contract, the session-discipline lines, and the documentation budget gate must exist; missing ones come from `setup-demon-skills`.
 2. **Audit** — `doc-standards` runs the structural pass and the six corpus probes; report a non-compliance list naming each document, the violated clause, and the owning fix skill.
 3. **Fix by domain, after the user confirms scope** — structure, placement, budgets → `doc-standards`; prose → `prose-standard`; leakage → `remove-session-residue`; dead surface → `find-simplifications`; routine pairs → direct counterpart updates; explicit translation tasks → `sync-bilingual-docs`; superseded notes → `archive-agent-notes`.
-4. **Close out** — the documentation gates and `git diff --check`, re-record touched pairs, one Agent Note per non-trivial change, word deltas in the PR body — then the main flow takes the change home.
+4. **Close out** — the documentation gates and `git diff --check`, re-record touched pairs, one Agent Note per non-trivial change, budget deltas in the PR body — then the main flow takes the change home.
 
 Every step confirms with the user before writing; a fix that changes promised behavior goes through a proposed Agent Note first.
 
@@ -61,7 +61,7 @@ Off the main flow; reach for each on its own trigger.
 - **`pre-push-checks`** — before pushing, select the narrowest checks that cover the outgoing diff; protect history-rewriting pushes with `--force-with-lease`.
 - **`merge-stacked-changes`** — inspect and land dependent PRs or MRs using the host’s merge rules; layers with Matt's `resolving-merge-conflicts`.
 - **`workflow-capture`** — turn a proven or requested workflow into a reusable skill.
-- **`record-browser-gif`** — record browser/Web UI demos as evidence GIFs for GUI-changing PRs.
+- **`record-browser-gif`** — record a requested browser or Web demo as a local GIF. Attaching it requires authorization for the target PR.
 - **`manage-agent-notifications`** — install hook-based desktop/audio reminders for agent stop and attention events.
 - **`dota2-custom-game-dev`** — DOTA2 custom game addons.
 - **`roblox-luau-developer`** — Roblox Luau development, debugging, and Rojo sync.
