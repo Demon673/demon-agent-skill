@@ -5,9 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 from typing import Any
+
+from project_config import load_json, load_package
 
 
 TSTL_PACKAGE_HINTS = {
@@ -18,67 +19,10 @@ TSTL_PACKAGE_HINTS = {
 }
 
 
-def load_json(path: Path) -> dict[str, Any] | None:
-    text: str
-    try:
-        text = path.read_text(encoding="utf-8-sig")
-    except FileNotFoundError:
-        return None
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        jsonc = strip_jsonc(text)
-        try:
-            return json.loads(jsonc)
-        except json.JSONDecodeError as exc:
-            return {"_error": f"{exc.msg} at line {exc.lineno}, column {exc.colno}"}
-
-
-def strip_jsonc(text: str) -> str:
-    out: list[str] = []
-    i = 0
-    in_string = False
-    quote = ""
-    while i < len(text):
-        ch = text[i]
-        nxt = text[i + 1] if i + 1 < len(text) else ""
-        if in_string:
-            out.append(ch)
-            if ch == "\\" and nxt:
-                out.append(nxt)
-                i += 2
-                continue
-            if ch == quote:
-                in_string = False
-            i += 1
-            continue
-        if ch in ("'", '"'):
-            in_string = True
-            quote = ch
-            out.append(ch)
-            i += 1
-            continue
-        if ch == "/" and nxt == "/":
-            i = text.find("\n", i)
-            if i == -1:
-                break
-            out.append("\n")
-            i += 1
-            continue
-        if ch == "/" and nxt == "*":
-            end = text.find("*/", i + 2)
-            i = len(text) if end == -1 else end + 2
-            continue
-        out.append(ch)
-        i += 1
-    return re.sub(r",\s*([}\]])", r"\1", "".join(out))
-
-
 def package_info(root: Path) -> dict[str, Any]:
-    package_path = root / "package.json"
-    package = load_json(package_path)
-    if package is None:
-        return {"path": None, "found": False}
+    info, package = load_package(root)
+    if not info["found"] or "error" in info:
+        return info
 
     deps = {}
     for key in ("dependencies", "devDependencies", "peerDependencies"):
@@ -86,10 +30,9 @@ def package_info(root: Path) -> dict[str, Any]:
         if isinstance(value, dict):
             deps.update(value)
 
-    scripts = package.get("scripts") if isinstance(package.get("scripts"), dict) else {}
+    scripts = package.get("scripts", {})
     return {
-        "path": str(package_path),
-        "found": True,
+        **info,
         "name": package.get("name"),
         "dependencies": {k: deps[k] for k in sorted(deps) if k in TSTL_PACKAGE_HINTS},
         "tstlScripts": {k: v for k, v in scripts.items() if "tstl" in v.lower() or "build" in k.lower() or "dev" in k.lower()},
@@ -122,10 +65,10 @@ def tsconfig_info(root: Path) -> list[dict[str, Any]]:
                 "plugins": compiler.get("plugins"),
                 "rootDir": compiler.get("rootDir"),
                 "outDir": compiler.get("outDir"),
-                "luaTarget": tstl.get("luaTarget") or data.get("luaTarget"),
-                "luaLibImport": tstl.get("luaLibImport") or data.get("luaLibImport"),
-                "noImplicitSelf": tstl.get("noImplicitSelf") or data.get("noImplicitSelf"),
-                "luaPlugins": tstl.get("luaPlugins") or data.get("luaPlugins"),
+                "luaTarget": tstl.get("luaTarget", data.get("luaTarget")),
+                "luaLibImport": tstl.get("luaLibImport", data.get("luaLibImport")),
+                "noImplicitSelf": tstl.get("noImplicitSelf", data.get("noImplicitSelf")),
+                "luaPlugins": tstl.get("luaPlugins", data.get("luaPlugins")),
             }
         )
     return out

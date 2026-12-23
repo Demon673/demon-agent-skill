@@ -1,11 +1,11 @@
 ---
 name: unreal-blueprint-analyzer
-description: Read-only analysis of Unreal Engine Blueprint assets. Use when the user asks to explain what a Blueprint or Blueprint-related asset does, working from structured parsers, binary strings, editor exports, and adjacent source.
+description: Use for read-only investigation of Unreal Engine Blueprint assets, graph exports, dependencies, and runtime behavior. General C++ debugging without a Blueprint connection is outside this scope.
 ---
 
 # Unreal Blueprint Analyzer
 
-Read-only analysis of Blueprint binary assets in any Unreal Engine project. Treat `.uasset`, `.umap`, and similar Unreal assets as binary source files; never patch them in place.
+Match the tools and export format to the project's Unreal version.
 
 ## Core rules
 
@@ -22,20 +22,16 @@ Prefer structured parsers over raw string grepping:
 - UAssetAPI for Blueprint Kismet bytecode and expression graphs.
 - FModel as a ready-made viewer and exporter.
 
-Fall back to `python <skill>/scripts/extract_uasset_strings.py <asset> --json` (or `strings` / PowerShell byte reads) when no structured parser is available.
+When structured evidence is unavailable, use a read-only strings tool or run `python scripts/extract_uasset_strings.py ASSET_PATH --json --limit 30` from this skill's directory with the actual asset path. Compare each list with `category_counts` to see what was omitted. Increase `--limit` for more entries per category or omit it for complete JSON. `--min` filters both ASCII and UTF-16LE runs of printable ASCII characters.
+
+If you cannot inspect the binary, use available graph screenshots, logs, and source references. Name the unverified graph links and the editor view or export needed to confirm them.
 
 ## Workflow
 
 1. Identify the asset path and type: Actor Blueprint, UI Widget, Behavior Tree Task, Data Asset, Map, or unknown.
-2. Find adjacent source, config, and docs: match the asset name or path to nearby C++, Blueprint nativization output, Python/Editor Utility, Verse, Lua, C#, plugin scripts, config files, data tables, or project scripting layers; search asset names, generated class names, parent classes, ClassPaths, component names, Widget names, event/function names, Delegates, RPC names, Gameplay Tags, Blackboard keys, Input Actions, Data Table rows, and config references; read `AGENTS.md`, `GLOSSARY.md`, `README.md`, design docs, plugin docs, or source comments if present.
-3. Extract clues without modifying the asset: prefer the built-in script `python <skill>/scripts/extract_uasset_strings.py <asset> --json`; otherwise use `strings`, PowerShell byte reads, or editor exports.
-4. Classify the extracted clues: asset paths, ClassPaths, and parent classes; component names, Widget names, and exposed variables; function, event, and RPC names; Blackboard keys, Data Table names, tags, sockets, animation names, and referenced assets.
-5. Cross-validate clues against source, config, docs, and editor exports. Strings that appear only in the binary are weak evidence; clues that also appear in source, config, docs, or exports are stronger.
-6. Write a short report. When static analysis cannot prove execution flow, give a confidence level and concrete editor re-check points.
-
-## Sunset note
-
-Blueprint is still a first-class authoring system in shipping UE5, but Epic has announced a gradual migration to Verse (UE6 early access expected Q4 2027, full by mid-2029). Treat Blueprint assets as long-lived but not evergreen; do not present this workflow as permanent.
+2. Locate relevant source, config, and documentation using the asset path, generated class, or parent class. Follow the project's scripting language and plugin conventions.
+3. Use the parsing method above to identify referenced assets, components, Widgets, variables, events, functions, Delegates, RPCs, Gameplay Tags, Blackboard keys, Input Actions, Data Table rows, sockets, and animations.
+4. Cross-check these clues against implementation, configuration, and editor exports. Binary strings alone give weak evidence of behavior. Report confidence and concrete editor checks for any unresolved execution flow.
 
 ## Output format
 
@@ -47,12 +43,3 @@ Unless the user specifies otherwise, use this structure:
 - Runtime contracts: component names, Widget names, fields, Blackboard keys, RPCs, asset paths, and save/sync fields the runtime depends on.
 - Risks / Unknowns: what static binary analysis cannot prove.
 - Editor follow-up: specific items to re-check in the Blueprint editor, or safe manual changes.
-
-## Local command examples
-
-```powershell
-python .\scripts\extract_uasset_strings.py <path-to-asset>.uasset --json
-rg "BP_Door|Door_C|OpenDoor|Interact|BeginOverlap" Source Content Config Plugins docs
-```
-
-When a project uses a custom Unreal tech stack, follow that stack for adjacent code — do not presume a scripting language. For example: C++ classes in `Source/`, Editor Utility Python, Verse in UEFN projects, Lua in Oasis/PUBG Mobile UGC projects, C# in UnrealCLR-style integrations, plugin-defined Blueprint Libraries, or data-driven config.

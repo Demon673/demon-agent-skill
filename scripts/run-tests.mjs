@@ -12,9 +12,10 @@ const python = [
 const nodeTests = readdirSync(join(root, 'scripts')).filter((name) => /^test-.*\.mjs$/.test(name)).sort()
 const commands = [
   [process.execPath, ['--test', ...nodeTests.map((name) => join(root, 'scripts', name))]],
+  [python, ['-m', 'unittest', 'discover', '-s', 'skills/agent/compare-visuals/scripts', '-p', 'test_*.py', '-v']],
   [python, ['-m', 'unittest', 'discover', '-s', 'scripts', '-p', 'test_*.py', '-v']],
   [python, ['-m', 'unittest', 'discover', '-s', 'skills/agent/record-browser-gif/scripts', '-p', 'test_*.py', '-v']],
-  [process.execPath, ['skills/agent/agent-doorbell/scripts/test-doorbell.js']],
+  [process.execPath, ['skills/agent/manage-agent-notifications/scripts/test-doorbell.js']],
   [python, ['-I', 'skills/agent/setup-demon-skills/scripts/test-statusline.py']],
 ]
 

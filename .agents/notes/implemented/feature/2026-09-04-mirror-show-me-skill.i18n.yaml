@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write .agents/notes/implemented/feature/2026-09-04-mirror-show-me-skill.md
-2026-09-04-mirror-show-me-skill.md: 35d4d50afcbe0bdd5d50a6cc7678c47252e19e53
-2026-09-04-mirror-show-me-skill.zh.md: 86fd3f9480b183eaf5e152ec50f8c0cdf1794bd5
+2026-09-04-mirror-show-me-skill.md: 9bae6bdb3a42d9c094be8ffcbac6b5ab750f54c6
+2026-09-04-mirror-show-me-skill.zh.md: 2a55e8d8ade6b5694e4f7c8fb95ec444938ab20a

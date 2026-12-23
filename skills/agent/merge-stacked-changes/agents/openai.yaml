@@ -1,0 +1,7 @@
+interface:
+  display_name: "Merge Stacked Changes"
+  short_description: "Verify and merge dependent pull or merge requests"
+  default_prompt: "Use $merge-stacked-changes to inspect this PR or MR stack and report the safe merge order."
+
+policy:
+  allow_implicit_invocation: false

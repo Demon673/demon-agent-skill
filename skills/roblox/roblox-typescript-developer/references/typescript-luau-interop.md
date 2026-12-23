@@ -4,7 +4,7 @@ Idioms that differ between TypeScript source and the Luau that roblox-ts emits. 
 
 ## Indexing
 
-Roblox APIs are 1-indexed; TypeScript arrays are 0-indexed. The `@rbxts/types` surface maps Roblox Instance methods and properties, so prefer those typed members over raw numeric indexing wherever the typed API exposes them.
+Index TypeScript arrays from zero. Check the declared API for explicit numeric indices and inspect emitted Luau at interop boundaries before adjusting offsets. Access Instance properties and methods through their `@rbxts/types` declarations.
 
 ## Multiple return values
 
@@ -16,4 +16,4 @@ Some Roblox API methods behave differently when wrapped as TypeScript functions;
 
 ## Imports and Rojo paths
 
-A TypeScript import resolves through the compiled `out/` directory into a Rojo Instance path. Keep the import path aligned with the Rojo tree so the emitted `require` points at the right Instance; the Rojo tree, not the `.ts` filesystem path, is what resolves.
+Trace each emitted `require` through the compiler output directory and Rojo tree to confirm the target Instance.

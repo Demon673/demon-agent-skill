@@ -1,0 +1,95 @@
+{
+  "name": "demon-agent-skill",
+  "owner": {
+    "name": "Demon673"
+  },
+  "plugins": [
+    {
+      "name": "engineering",
+      "source": "./skills/agent",
+      "strict": false,
+      "skills": [
+        "./audit-implicit-state-machines",
+        "./find-simplifications",
+        "./merge-stacked-changes",
+        "./pre-push-checks",
+        "./workspace-standards-review"
+      ]
+    },
+    {
+      "name": "writing",
+      "source": "./skills/agent",
+      "strict": false,
+      "skills": [
+        "./doc-standards",
+        "./prose-standard",
+        "./clean-agent-instructions",
+        "./remove-session-residue"
+      ]
+    },
+    {
+      "name": "governance",
+      "source": "./skills/agent",
+      "strict": false,
+      "skills": [
+        "./archive-agent-notes",
+        "./setup-demon-skills",
+        "./sync-bilingual-docs"
+      ]
+    },
+    {
+      "name": "utilities",
+      "source": "./skills/agent",
+      "strict": false,
+      "skills": [
+        "./manage-agent-notifications",
+        "./ask-demon",
+        "./record-browser-gif",
+        "./show-me",
+        "./workflow-capture"
+      ]
+    },
+    {
+      "name": "visual",
+      "source": "./skills/agent",
+      "strict": false,
+      "skills": [
+        "./compare-visuals"
+      ]
+    },
+    {
+      "name": "dota2",
+      "source": "./skills/dota2",
+      "strict": false,
+      "skills": [
+        "./dota2-custom-game-dev"
+      ]
+    },
+    {
+      "name": "game",
+      "source": "./skills/game",
+      "strict": false,
+      "skills": [
+        "./balance-game-systems"
+      ]
+    },
+    {
+      "name": "roblox",
+      "source": "./skills/roblox",
+      "strict": false,
+      "skills": [
+        "./roblox-luau-developer",
+        "./roblox-typescript-developer",
+        "./roblox-ui-developer"
+      ]
+    },
+    {
+      "name": "unreal",
+      "source": "./skills/unreal",
+      "strict": false,
+      "skills": [
+        "./unreal-blueprint-analyzer"
+      ]
+    }
+  ]
+}

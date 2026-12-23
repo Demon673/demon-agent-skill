@@ -10,7 +10,7 @@ The repository had no visual explanation capability: an agent could not be asked
 
 ## Decision
 
-Publish the upstream [`show-me` SKILL.md](../../../../skills/agent/show-me/SKILL.md) byte-for-byte at `skills/agent/show-me`, retain the upstream [`LICENSE`](../../../../skills/agent/show-me/LICENSE.upstream) as `LICENSE.upstream`, and add the local metadata: an [`agents/openai.yaml`](../../../../skills/agent/show-me/agents/openai.yaml) and an entry in the plugin [manifest](../../../../.claude-plugin/plugin.json). A manual [`sync-show-me.ps1`](../../../../scripts/sync-show-me.ps1) resolves a ref (defaulting to `main`) to the current commit, downloads both files, validates SKILL.md, and checks both SHA-256 hashes. `-Check` detects drift without writing; a normal run copies only changed or missing mirrored files and preserves local additions.
+Publish the upstream [`show-me` SKILL.md](../../../../skills/agent/show-me/SKILL.md) byte-for-byte at `skills/agent/show-me`, retain the upstream [`LICENSE`](../../../../skills/agent/show-me/LICENSE.upstream) as `LICENSE.upstream`, and add the local metadata: an [`agents/openai.yaml`](../../../../skills/agent/show-me/agents/openai.yaml) and an entry in the plugin [manifest](../../../../.claude-plugin/marketplace.json). A manual [`sync-show-me.ps1`](../../../../scripts/sync-show-me.ps1) resolves a ref (defaulting to `main`) to the current commit, downloads both files, validates SKILL.md, and checks both SHA-256 hashes. `-Check` detects drift without writing; a normal run copies only changed or missing mirrored files and preserves local additions.
 
 ## Alternatives considered
 

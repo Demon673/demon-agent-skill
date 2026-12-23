@@ -2,6 +2,8 @@
 
 import json
 import os
+import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -49,12 +51,12 @@ class DotaApiSearchTest(unittest.TestCase):
         }
         (resource / "dota_script_help2.json").write_text(json.dumps(snapshot), encoding="utf-8")
 
-    def run_cli(self, *arguments):
+    def run_cli(self, *arguments, kind="lua"):
         environment = os.environ.copy()
         environment["PYTHONIOENCODING"] = "gbk:strict"
         environment["PYTHONUTF8"] = "0"
         result = subprocess.run(
-            [sys.executable, str(self.script), "--kind", "lua", *arguments],
+            [sys.executable, str(self.script), "--kind", kind, *arguments],
             capture_output=True,
             env=environment,
             timeout=30,
@@ -77,6 +79,29 @@ class DotaApiSearchTest(unittest.TestCase):
         result = self.run_cli("--query", "unique-token")[0]
         self.assertEqual([member["name"] for member in result["values"]], ["TARGET"])
         self.assertEqual(result["values"][0]["description"], "unique-token-更新")
+
+    def test_panel_excerpt_includes_late_match_in_a_long_row(self):
+        resource = self.skill / "references/vendor/vscode-dota2-tools/resource"
+        (resource / "PanelList.json").write_text("{}", encoding="utf-8")
+        (resource / "PanelList.md").write_text(
+            "# LongPanel\n" + "example|description\n" * 80 + "text|" + "x" * 90 + "Needle|value\n",
+            encoding="utf-8",
+        )
+        result, = self.run_cli("--query", "needle", "--max-chars", "32", kind="panel")
+        self.assertEqual(result["panel"], "LongPanel")
+        self.assertIn("Needle", result["excerpt"])
+        self.assertLessEqual(len(result["excerpt"]), 32)
+
+    def test_bundled_panel_table_lookups_preserve_each_matched_identifier(self):
+        api = runpy.run_path(str(SCRIPT))
+        source = (api["RESOURCE_ROOT"] / "PanelList.md").read_text(encoding="utf-8")
+        symbols = set(re.findall(r"^([A-Za-z]\w*)\|", source, re.M)) - {"Function", "scaling"}
+        self.assertIn("SetScenePanelToLocalHero", symbols)
+        for symbol in sorted(symbols):
+            with self.subTest(symbol=symbol):
+                results = api["iter_panel"](symbol.lower())
+                excerpts = [api["compact_result"](row, 500)["excerpt"] for row in results if "excerpt" in row]
+                self.assertTrue(any(symbol in excerpt for excerpt in excerpts))
 
 
 if __name__ == "__main__":

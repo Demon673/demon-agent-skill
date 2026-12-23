@@ -1,35 +1,19 @@
 ---
 name: roblox-typescript-developer
-description: TypeScript-for-Roblox (roblox-ts) development workflow — compile TypeScript to Luau with rbxtsc, work with @rbxts/types, and apply TypeScript-to-Luau interop idioms in Rojo-synced Roblox projects. Use when working on a Roblox project that uses roblox-ts, rbxtsc, @rbxts packages, or a tsconfig targeting roblox-ts, when the user asks about TypeScript for Roblox, or when Roblox UI is authored in TypeScript.
+description: Use for roblox-ts compilation, @rbxts packages, TypeScript-to-Luau interop, and Roblox UI authored in TypeScript or TSX. React Lua or Fusion alone does not identify a roblox-ts project.
 ---
 
 # Roblox TypeScript Developer
 
-Workflow for Roblox projects authored in TypeScript and compiled to Luau with roblox-ts. The build pipeline, package ecosystem, and interop surface differ from plain Luau. This skill covers the compiler, `@rbxts/*` packages, and the interop surface; framework layers built on top of roblox-ts, such as Flamework, are out of scope.
+## Trace the build
 
-## Build pipeline
-
-The canonical flow is `.ts` source → `rbxtsc` (the roblox-ts compiler) → `.lua` under `out/` → `rojo serve`/`rojo build` → Studio.
-
-- Compiler: `roblox-ts` (npm), binary `rbxtsc`.
-- Types: `@rbxts/types`, auto-published against the Roblox API.
-- Config: `tsconfig.json` with `compilerOptions` targeting roblox-ts.
-- Rojo maps the compiled `out/` directory into the place file, so `default.project.json` points at compiled output, not the `.ts` source.
-
-Edit `.ts` source; `out/` is its build artifact, patched only in an emergency the user names.
-
-## Project detection
-
-Recognize a roblox-ts project by `rbxtsc` in `package.json` scripts, a `tsconfig.json` with roblox-ts settings, `@rbxts/*` packages, and an `out/` directory mapped by `default.project.json`.
+1. Identify the `roblox-ts` package, `rbxtsc` scripts, `@rbxts/*` dependencies, and the active `tsconfig.json`. For hand-authored Luau use the project's Luau workflow or `roblox-luau-developer` when available. Follow project documentation for frameworks such as Flamework.
+2. Trace the target module from `.ts` or `.tsx` through `rbxtsc` to emitted Luau in the configured output directory (often `out/`). Check how the Rojo project's `$path` maps it into Studio.
+3. Edit the TypeScript source. Patch generated Luau only for an explicit emergency request. Rebuild or run the project's watcher before syncing to Studio through the project's usual route.
 
 ## TypeScript-to-Luau interop
 
-Luau and TypeScript index and call differently; see `references/typescript-luau-interop.md` for the full idiom set. The main ones:
-
-- Roblox Instances are 1-indexed; read them through the `@rbxts/types` members.
-- Multiple return values use `LuaTuple<[A, B]>` rather than an array.
-- Preserve Luau colon-call method semantics when the generated code depends on `self`/`this`.
-- Imports map to Rojo Instance paths through the compiled `out/` tree, not to the `.ts` filesystem path.
+Use [the interop guide](references/typescript-luau-interop.md) for indexing, `LuaTuple` returns, method receivers, and import paths. Check API signatures in `@rbxts/types` and import typed services from `@rbxts/services`.
 
 ## UI in TypeScript
 
@@ -38,33 +22,20 @@ React-lua and Fusion have TypeScript bindings, so a screen can be authored as co
 - `@rbxts/react` with `@rbxts/react-roblox` — React components for Roblox. JSX compiles through `compilerOptions.jsxFactory: "React.createElement"` and `jsxFragmentFactory: "React.Fragment"`.
 - `@rbxts/fusion` — reactive state-driven UI; `@rbxts/ripple` for spring animation; `@rbxts/pretty-react-hooks` for shared hooks.
 
-Component source lives in the Rojo-mapped source tree and the emitted Luau under `out/` is what Studio mounts, so a new UI module needs a matching Rojo path. Layout, safe areas, focus, motion, and the verification matrix are identical to any Roblox interface: follow `roblox-ui-developer`.
+Check the emitted module's Rojo path for each new component. Verify layout, safe areas, focus, and motion at the target device sizes. Use `roblox-ui-developer` when available.
 
 ## Server/client boundary
 
 The Roblox authority model is unchanged by TypeScript: authoritative state and validation live on the server; the client handles input, display, prediction, and requests; Remote parameters are type- and permission-checked; DataStore writes are throttled, retried, and failure-handled.
 
-## Pitfalls
-
-- A hand-edited file under `out/` disappears on the next build: fix the `.ts` source and rebuild.
-- An import path that does not match the Rojo tree emits a `require` for the wrong Instance: align imports with the mapped `out/` layout.
-- Array-shaped assumptions about Roblox APIs: they answer 1-indexed and can return several values — use `LuaTuple<[A, B]>` and the `@rbxts/types` members.
-- Services looked up by string lose their type: import them from `@rbxts/services`.
-- A stale build while Rojo serves leaves Studio on the previous behaviour: run the project's build or watch command.
-
-## Related
-
-- `roblox-luau-developer` — gameplay scripting, the server/client boundary, replication, DataStore, and Rojo projects in plain Luau.
-- `roblox-ui-developer` — on-screen interfaces: layout, safe-area insets, focus, motion, and the verification matrix.
-
 ## Verify
 
-- Run the project's own scripts first: `npm run build`, `npx rbxtsc`, `rojo sourcemap`, `selene`, `stylua`.
+- Run the project's build and applicable local checks such as `rbxtsc`, `rojo sourcemap`, `selene`, or `stylua --check`. If the toolchain is unavailable, inspect source, imports and configuration, and flag any stale or missing output.
 - Grade the evidence: executed in Studio, statically checked (build, typecheck, lint, analyze), prepared but not run, or unverified. Never present the latter three as a Studio pass.
 
 ## Output
 
-- Changes: which `.ts` files and behavior changed, and what Luau was generated.
+- Changes: which `.ts` or `.tsx` files and behavior changed, and what Luau was generated.
 - Server/client boundary: where authoritative logic lives.
 - Remote/DataStore risk: interfaces added or changed.
 - Verification: checks actually run, graded as above.

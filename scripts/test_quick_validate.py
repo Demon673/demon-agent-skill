@@ -7,13 +7,15 @@ import unittest
 from pathlib import Path
 
 
+INTERFACE = "interface: {display_name: Test, short_description: Test, default_prompt: 'Use $valid-name'}\n"
 VALIDATOR = Path(__file__).with_name("quick_validate.py")
 
 
 class QuickValidateTests(unittest.TestCase):
     def run_skill(self, frontmatter, codex_metadata=None):
         with tempfile.TemporaryDirectory() as directory:
-            skill = Path(directory)
+            skill = Path(directory) / "valid-name"
+            skill.mkdir()
             (skill / "SKILL.md").write_text(
                 f"---\n{frontmatter}\n---\n\n# Test skill\n\n中文\n",
                 encoding="utf-8",
@@ -35,6 +37,17 @@ class QuickValidateTests(unittest.TestCase):
         result = self.run_skill(frontmatter, codex_metadata)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn(message, result.stdout)
+
+    def test_marketplace_paths_are_unique_and_cover_all_categories(self):
+        import json
+        root = VALIDATOR.parent.parent
+        base = root / ".claude-plugin"
+        groups = json.loads((base / "marketplace.json").read_text())["plugins"]
+        roots = json.loads((base / "plugin.json").read_text())["skills"]
+        self.assertCountEqual(roots, set(g["source"] for g in groups))
+        self.assertEqual(len(groups), len({g["name"] for g in groups}))
+        paths = [root / g["source"] / skill for g in groups for skill in g["skills"]]
+        self.assertCountEqual(paths, [p.parent for p in root.glob("skills/*/*/SKILL.md")])
 
     def test_required_fields_cannot_be_whitespace_only(self):
         cases = (
@@ -61,6 +74,10 @@ class QuickValidateTests(unittest.TestCase):
                 "name: valid-name\ndescription: Useful description\ndisable-model-invocation: 'true'",
                 "'disable-model-invocation' must be a boolean",
             ),
+            (
+                "name: valid-name\ndescription: Useful description\ndisable-slash-command: 1",
+                "'disable-slash-command' must be a boolean",
+            ),
         )
         for frontmatter, message in cases:
             with self.subTest(message=message):
@@ -73,7 +90,7 @@ class QuickValidateTests(unittest.TestCase):
         )
         result = self.run_skill(
             frontmatter,
-            "policy:\n  allow_implicit_invocation: false\n",
+            INTERFACE + "policy:\n  allow_implicit_invocation: false\n",
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -96,12 +113,15 @@ class QuickValidateTests(unittest.TestCase):
             "policy: [\n",
         )
 
-    def test_codex_metadata_is_optional_for_automatic_skills(self):
-        result = self.run_skill(
-            "name: valid-name\ndescription: Useful description",
-            "policy: [\n",
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    def test_automatic_metadata_and_directory(self):
+        fm = "name: valid-name\ndescription: Useful description"
+        self.assert_rejected(fm, "metadata not found")
+        self.assert_rejected(fm, "Invalid YAML", "policy: [")
+        self.assert_rejected(fm, "must allow", "policy: {allow_implicit_invocation: false}")
+        self.assert_rejected(fm.replace("valid-name", "other"), "match directory", "interface: {}")
+        self.assert_rejected(fm, "display name", "interface: {}")
+        self.assert_rejected(fm, "reference the skill", INTERFACE.replace("$valid-name", "$valid-name-other"))
+        self.assertEqual(self.run_skill(fm, INTERFACE).returncode, 0)
 
 
 if __name__ == "__main__":

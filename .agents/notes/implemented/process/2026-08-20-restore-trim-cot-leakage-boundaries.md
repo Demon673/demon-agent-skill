@@ -10,7 +10,7 @@ The published `trim-cot-leakage` kept the taxonomy, the one test, and a six-item
 
 ## Decision
 
-Restore the full "What is not leakage" boundary list in `skills/agent/trim-cot-leakage/SKILL.md`, generalized. Host-neutral wording replaces deepseek-harness specifics: lint-disable `-- reason` clauses, coverage-ignore reasons, and empty-catch explanations stand in for the oxlint example, and design-artifact names (a Figma frame) join standards sections (RFC 9110 §10.1.5) as a named example of external resolution. The 8-class taxonomy and the one test are unchanged. The workflow exclusion becomes "never touch `vendor/`, frozen archived notes, or recorded fixtures and snapshots". The boundary list stays inline — the restored body is 44 lines, under the ~60-line threshold that would move it into `references/`. This note restores, rather than reverses, the decoupling recorded in [2026-08-18-publish-general-skills](2026-08-18-publish-general-skills.md).
+Restore the full "What is not leakage" boundary list in `skills/agent/remove-session-residue/SKILL.md`, generalized. Host-neutral wording replaces deepseek-harness specifics: lint-disable `-- reason` clauses, coverage-ignore reasons, and empty-catch explanations stand in for the oxlint example, and design-artifact names (a Figma frame) join standards sections (RFC 9110 §10.1.5) as a named example of external resolution. The 8-class taxonomy and the one test are unchanged. The workflow exclusion becomes "never touch `vendor/`, frozen archived notes, or recorded fixtures and snapshots". The boundary list stays inline — the restored body is 44 lines, under the ~60-line threshold that would move it into `references/`. This note restores, rather than reverses, the decoupling recorded in [2026-08-18-publish-general-skills](2026-08-18-publish-general-skills.md).
 
 ## Alternatives considered
 
@@ -20,6 +20,6 @@ Restore the full "What is not leakage" boundary list in `skills/agent/trim-cot-l
 
 ## Consequences
 
-- `skills/agent/trim-cot-leakage/SKILL.md` grows from 40 to 44 lines and again names the false-positive boundary items a pass must keep.
+- `skills/agent/remove-session-residue/SKILL.md` grows from 40 to 44 lines and again names the false-positive boundary items a pass must keep.
 - The skill stays host-agnostic: the enumerated keeps use host-neutral examples (RFC sections, Figma frame names, `vendor/`, `#1470`) rather than deepseek-harness paths or commands.
 - The workflow exclusion now covers vendored code and recorded fixtures and snapshots, not only archived notes.

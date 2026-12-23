@@ -26,10 +26,10 @@ Large asset databases such as `items_game.json`, `rogue_wearable.json`, and `sou
 
 ## Update Policy
 
-When the user asks to update this skill's DOTA2 API references, refresh from upstream instead of editing vendor files manually:
+When the user requests a snapshot update, run the refresh script from the directory containing this skill's `SKILL.md`. It requires PowerShell and Git. If either is unavailable, retain the existing snapshot and report that the refresh is pending.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\skills\dota2\dota2-custom-game-dev\scripts\update_references.ps1
+pwsh -NoProfile -File scripts/update_references.ps1
 ```
 
 The script verifies that the source is a clean Git checkout, records its full commit ID, and preflights every required snapshot before changing the existing vendor directory. It replaces the snapshot as a unit. A failed publication restores the previous directory when the destination is still absent; a destination recreated by another writer and the previous backup are both retained.

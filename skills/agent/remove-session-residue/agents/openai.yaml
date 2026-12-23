@@ -1,0 +1,7 @@
+interface:
+  display_name: "Remove Session Residue"
+  short_description: "Find draft citations and review narration in published text"
+  default_prompt: "Use $remove-session-residue to audit the selected text for private draft references and review narration. Report which claims need a durable source."
+
+policy:
+  allow_implicit_invocation: false

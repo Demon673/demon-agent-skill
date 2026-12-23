@@ -2,7 +2,7 @@
 """Validate a SKILL.md against the Agent Skills frontmatter standard.
 
 Accepts the standard fields: name, description, license, allowed-tools,
-metadata, disable-model-invocation, user-invocable.
+metadata, disable-model-invocation, user-invocable, disable-slash-command.
 """
 
 import re
@@ -14,15 +14,14 @@ import yaml
 MAX_SKILL_NAME_LENGTH = 64
 ALLOWED_PROPERTIES = {
     "name", "description", "license", "allowed-tools", "metadata",
-    "disable-model-invocation", "user-invocable",
+    "disable-model-invocation", "user-invocable", "disable-slash-command",
 }
-BOOLEAN_FIELDS = {"disable-model-invocation", "user-invocable"}
+BOOLEAN_FIELDS = {"disable-model-invocation", "user-invocable", "disable-slash-command"}
 
 
 def validate_codex_policy(skill_path, frontmatter):
     """Keep the frontmatter invocation policy consistent with Codex metadata."""
-    if frontmatter.get("disable-model-invocation") is not True:
-        return True, None
+    manual = frontmatter.get("disable-model-invocation") is True
 
     metadata_path = skill_path / "agents" / "openai.yaml"
     if not metadata_path.exists():
@@ -34,12 +33,23 @@ def validate_codex_policy(skill_path, frontmatter):
     if not isinstance(metadata, dict):
         return False, "agents/openai.yaml must be a YAML dictionary"
 
-    policy = metadata.get("policy")
-    if not isinstance(policy, dict) or policy.get("allow_implicit_invocation") is not False:
+    interface = metadata.get("interface")
+    policy = metadata.get("policy", {})
+    if not manual:
+        if not isinstance(policy, dict) or policy.get("allow_implicit_invocation", True) is not True:
+            return False, "Automatic skills must allow implicit invocation"
+    elif not isinstance(policy, dict) or policy.get("allow_implicit_invocation") is not False:
         return False, (
             "agents/openai.yaml must set policy.allow_implicit_invocation: false "
             "when disable-model-invocation is true"
         )
+    if not isinstance(interface, dict) or any(
+        not isinstance(interface.get(key), str) or not interface[key].strip()
+        for key in ("display_name", "short_description", "default_prompt")
+    ):
+        return False, "Metadata needs a display name, short description and default prompt"
+    if not re.search(r"\$" + re.escape(frontmatter["name"]) + r"(?![a-z0-9-])", interface["default_prompt"]):
+        return False, "Default prompt must reference the skill name"
     return True, None
 
 
@@ -102,6 +112,8 @@ def validate_skill(skill_path):
         if field in frontmatter and not isinstance(frontmatter[field], bool):
             return False, f"'{field}' must be a boolean"
 
+    if skill_path.resolve().name != name:
+        return False, "Skill name must match directory"
     valid, message = validate_codex_policy(skill_path, frontmatter)
     if not valid:
         return valid, message

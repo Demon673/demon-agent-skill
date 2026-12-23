@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-在 `skills/agent/` 下新增 [`prune-prompt-pollution`](../../../../skills/agent/prune-prompt-pollution/SKILL.md) 作为发布 skill，完全自包含，以便干净地装进 global skill 目录。作用域：自动作用于 agent 指令和当前态文档（规则文件、skill 正文与 description、prompt、设计/计划/流程文档）；任务与会话文件仅在显式请求时处理；绝不作用于代码、提交信息、决策记录、事故复盘或面向玩家/用户的文案。承重否定通过 keep list 保留（硬护栏、反事实回归钉、承重缺席、抑制理由、实测边界）。
+在 `skills/agent/` 下新增 [`prune-prompt-pollution`](../../../../skills/agent/clean-agent-instructions/SKILL.md) 作为发布 skill，完全自包含，以便干净地装进 global skill 目录。作用域：自动作用于 agent 指令和当前态文档（规则文件、skill 正文与 description、prompt、设计/计划/流程文档）；任务与会话文件仅在显式请求时处理；绝不作用于代码、提交信息、决策记录、事故复盘或面向玩家/用户的文案。承重否定通过 keep list 保留（硬护栏、反事实回归钉、承重缺席、抑制理由、实测边界）。
 
 ## 备选方案
 

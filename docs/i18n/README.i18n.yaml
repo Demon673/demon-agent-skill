@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write docs/i18n/README.md
-README.md: 9d512402bfc116eed618d8ebfbdc98a82d82ca38
-README.zh.md: 98130d458125436a4af59da124cf31e3d9e6f16b
+README.md: 35be681d458965dd5010521b28be13282a2b5318
+README.zh.md: 77f1c66b4e925484eba8be9049a2acb24d64d39e

@@ -2,19 +2,19 @@
 
 English | [中文](README.zh.md)
 
-Demon Agent Skill is a reusable collection of agent skills for Codex-compatible agent workflows.
-
-This repository is the skill source, not the install directory. Installable skills live under `skills/`, the plugin manifest is `.claude-plugin/plugin.json`, and the scripts list, validate, and link skills.
+Shared skills for Codex, Claude Code and Antigravity. See [visibility and invocation](docs/skill-invocation.md) ([中文](docs/skill-invocation.zh.md)).
 
 ## Quick start
 
-Install with skills.sh:
+From your project root, choose interactively, install Roblox skills or select visual acceptance alone.
 
 ```bash
-npx skills@latest add Demon673/demon-agent-skill
+npx skills@latest add Demon673/demon-agent-skill --project
+npx skills@latest add Demon673/demon-agent-skill --project --skill 'roblox-*'
+npx skills@latest add Demon673/demon-agent-skill --project --skill compare-visuals
 ```
 
-Restart or refresh the agent session afterward so the new skills enter the available list.
+Commit `skills-lock.json`. Restore with `npx skills@latest install --frozen-lockfile`. Repeat add to upgrade and inspect the lock diff. Skip project-owned names. CLI aliases can retain stale default prompts. Keep local `compare-images` callers. Refresh the session after installation.
 
 ## Repository map
 
@@ -38,9 +38,22 @@ Private learning material, long-term context, and session records do not belong 
 | Path | Purpose |
 |---|---|
 | `skills/agent/` | General agent workflow skills |
+| `skills/game/` | Cross-engine balance design and verification |
 | `skills/roblox/` | Roblox Luau, TypeScript (roblox-ts), and on-screen UI workflow skills maintained by this repository |
 | `skills/dota2/` | DOTA2 custom game development skills |
 | `skills/unreal/` | Read-only Unreal Blueprint analysis skills |
+
+The [installation catalog](.claude-plugin/marketplace.json) offers nine groups. Select `engineering` for review, `writing` for prose, `governance` for repository conventions, `utilities` for tools and `visual` for visual acceptance. Game projects can add `game`, `roblox`, `dota2` or `unreal`. Projects own their rules, capture entry points, formulas, data and engine versions.
+
+Use `prose-standard` for ordinary editing. Install `clean-agent-instructions` or `remove-session-residue` independently for focused audits. Select governance for paired documents, decision records or their setup.
+
+## Manual maintenance
+
+On Windows, prepare Git, authenticated gh and Codex CLI, PowerShell 7, Node.js 22, npm, Python 3.12, ffmpeg and ffprobe. Run `node scripts/maintain.mjs` to rehearse in a retained temporary directory. Add `--pr` to submit a maintenance PR to the public repository after validation.
+
+The command reviews public main for upstream mirror changes, selective ports, Dota snapshots and engine updates. A pending maintenance PR or no relevant change skips publication. Missing sources and failed checks stop the run. Maintainers decide when to merge or upgrade individual projects.
+
+For a pushed branch with an unconfirmed PR, verify the retained directory and branch, then run `node scripts/maintain.mjs --pr --resume <directory>`. Recovery stops if either branch moved.
 
 ## Documentation and decisions
 

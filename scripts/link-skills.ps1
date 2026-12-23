@@ -1,12 +1,13 @@
 [CmdletBinding()]
 param(
-    [string] $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path,
+    [string] $RepoRoot,
     [string] $Destination = (Join-Path $HOME '.agents\skills'),
     [switch] $Force,
     [switch] $Copy
 )
 
 $ErrorActionPreference = 'Stop'
+if (!$PSBoundParameters.ContainsKey('RepoRoot')) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
 $skillsRoot = Join-Path $RepoRoot 'skills'
 
 function Resolve-InstallDirectory {
@@ -44,7 +45,7 @@ $skillsRoot = Resolve-InstallDirectory $skillsRoot
 $Destination = Resolve-InstallDirectory $Destination
 
 $skillFiles = Get-ChildItem -Path $skillsRoot -Filter SKILL.md -Recurse -File |
-    Where-Object { $_.FullName -notmatch "[\\/]node_modules[\\/]" -and $_.FullName -notmatch "[\\/]deprecated[\\/]" }
+    Where-Object { $_.FullName -notmatch "[\\/]node_modules[\\/]" -and $_.FullName -notmatch "[\\/](deprecated|vendor)[\\/]" }
 
 foreach ($skillFile in $skillFiles) {
     # Resolve the parent only: replacing an installed link must not follow its target.

@@ -10,7 +10,7 @@ English | [中文](2026-08-19-publish-merging-stacked-prs.zh.md)
 
 ## Decision
 
-Publish [`merging-stacked-prs`](../../../../skills/agent/merging-stacked-prs/SKILL.md) under `skills/agent/`. It layers with, and does not overlap, `resolving-merge-conflicts`: `merging-stacked-prs` lands a stack of dependent PRs through GitHub's native stack API; `resolving-merge-conflicts` resolves an in-progress merge/rebase conflict hunk by hunk. The two are upstream and downstream — a stack rebase that hits a conflict hands off to hunk resolution, then returns to the stack workflow.
+Publish [`merging-stacked-prs`](../../../../skills/agent/merge-stacked-changes/SKILL.md) under `skills/agent/`. It layers with, and does not overlap, `resolving-merge-conflicts`: `merging-stacked-prs` lands a stack of dependent PRs through GitHub's native stack API; `resolving-merge-conflicts` resolves an in-progress merge/rebase conflict hunk by hunk. The two are upstream and downstream — a stack rebase that hits a conflict hands off to hunk resolution, then returns to the stack workflow.
 
 ## Alternatives considered
 

@@ -45,7 +45,7 @@ canonical_directory() {
 SOURCE="$(canonical_directory "$REPO/skills")"
 DEST="$(canonical_directory "$DEST")"
 
-find "$SOURCE" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -print0 |
+find "$SOURCE" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/vendor/*' -print0 |
 while IFS= read -r -d '' skill_md; do
   target="${DEST%/}/$(basename "$(dirname "$skill_md")")"
   if [[ "$target" == "$SOURCE" || "$target" == "$SOURCE/"* || "$SOURCE" == "$target/"* ]]; then
@@ -56,7 +56,7 @@ done
 
 mkdir -p "$DEST"
 
-find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -print0 |
+find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/vendor/*' -print0 |
 while IFS= read -r -d '' skill_md; do
   src="$(dirname "$skill_md")"
   name="$(basename "$src")"

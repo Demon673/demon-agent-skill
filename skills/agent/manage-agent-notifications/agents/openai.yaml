@@ -1,0 +1,7 @@
+interface:
+  display_name: "Manage Agent Notifications"
+  short_description: "Install or remove desktop/audio reminders for agent stop and attention"
+  default_prompt: "Use $manage-agent-notifications to configure desktop and audio reminders for main-agent completion and attention events."
+
+policy:
+  allow_implicit_invocation: false

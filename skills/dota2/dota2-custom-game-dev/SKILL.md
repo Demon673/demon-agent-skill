@@ -1,36 +1,17 @@
 ---
 name: dota2-custom-game-dev
-description: Use when working on DOTA2 custom game addons — server Lua and TypeScriptToLua/TSTL vscripts, KV data, abilities, modifiers, and net tables — or on scripted Panorama UI. Covers live Dota2 MCP testing and API lookup.
+description: Use to build, debug, or inspect Dota 2 custom addons, including Lua or TSTL vscripts, KV, abilities, modifiers, net tables and Panorama UI. Gameplay strategy alone is outside this scope.
 ---
 
 # DOTA2 Custom Game Dev
 
-Use this skill for DOTA2 custom game addon work across Lua, TypeScriptToLua/TSTL, SolidJS Panorama UI, Panorama JS/TS, Panorama CSS/XML, KV files, and live Dota 2 runtime inspection when Dota2 MCP tools are available.
+Start with the addon source. For API lookup, use available runtime tools or [bundled snapshots](references/upstream-source-map.md). Check their provenance and freshness when accuracy matters. Without live access, distinguish project logs, build results and static findings from in-game observations.
 
-## Reference Source
+## Live verification
 
-Prefer live Dota2 MCP tools when the runtime exposes them. Use bundled `BigCiba/vscode-dota2-tools` snapshots when MCP tools are unavailable, Dota 2 is not running, or the user only needs offline source work.
+Confirm the addon, map and connection before testing. When Dota2 MCP is available, start with `dota_status` or its fallback `project_info`. Otherwise use the project's console and logs if accessible.
 
-- Upstream repo: `https://github.com/BigCiba/vscode-dota2-tools`
-- Local source map: `references/upstream-source-map.md`
-- TSTL DOTA2 guide: `references/tstl-dota2.md`
-- SolidJS Panorama guide: `references/solid-panorama-ui.md`
-- Refresh script: `scripts/update_references.ps1`
-- API search helper: `scripts/search_dota2_api.py`
-- TSTL project detector: `scripts/detect_tstl_project.py`
-- SolidJS Panorama detector: `scripts/detect_solid_panorama_project.py`
-
-Do not treat the bundled references as permanent truth. They are snapshots and should be refreshed from upstream when the user asks for latest API behavior or when API accuracy matters.
-
-## Dota2 MCP Workflow
-
-Use Dota2 MCP only when live game evidence helps: testing an addon, checking in-game behavior, reading console errors, launching a map, or inspecting current runtime state. Do not make MCP a prerequisite for ordinary source edits.
-
-Call `dota_status` first for live testing/debugging. It reports connection, addon/map state, and the next useful step. If the client exposes `project_info` instead of `dota_status`, use `project_info` as the status fallback.
-
-Prefer the fast runtime loop: edit source, let the repo build/watch command compile, reload in the live game, then verify with MCP. Do not call `dota_restart` just to pick up routine code edits; use `console_send` with project reload commands such as `reload_script` when the addon supports them.
-
-Do not mutate live game state, send destructive console commands, or run arbitrary server Lua unless the user asked for live debugging/testing. For ordinary source edits, read project files first and use MCP output only as evidence.
+Only mutate game state, issue destructive console commands or run arbitrary server Lua within explicitly requested live testing. For routine edits, build or watch, use the project's supported reload command (such as `reload_script` via `console_send`), then check the relevant console channel. Reserve restarts for changes that require them.
 
 ## Project Model
 
@@ -47,28 +28,24 @@ Start by identifying the addon roots:
 
 If the project layout differs, search for `addon_game_mode.lua`, `npc_abilities_custom.txt`, `custom_net_tables.txt`, `custom_events.txt`, `custom_ui_manifest.xml`, `layout/custom_game`, `package.json`, `tsconfig.json`, `tstl`, `solid/build.ts`, and `solid/src/ui`.
 
-For TSTL projects, inspect the generated Lua but edit the TypeScript source. Do not patch generated Lua under `game/scripts/vscripts/` unless the user explicitly asks for an emergency generated-output patch.
-
-For SolidJS Panorama projects, inspect generated JS/XML/CSS but edit the Solid TSX, Less/SCSS, declarations, or build scripts. Do not patch generated Panorama assets unless the user explicitly asks for an emergency generated-output patch.
+Trace generated Lua, JS, XML, and CSS back to authored TypeScript, TSX, styles, declarations, or build scripts. Patch generated output only for an explicit emergency request.
 
 ## API Lookup Workflow
 
-Prefer Dota2 MCP API tools for live/current API behavior. If MCP is unavailable, prefer targeted lookup through the bundled script instead of reading large JSON files directly. Run examples from this skill directory, or replace `.\scripts` with the resolved path to the skill directory when working from another current directory.
+Run these examples from the directory containing this skill's `SKILL.md` with the available Python 3 interpreter. Replace `ADDON_ROOT` with the project's absolute path. Without Python, inspect the relevant API entry, package scripts, compiler settings and output paths directly.
 
-```powershell
-python .\scripts\search_dota2_api.py --kind lua --query CustomGameEventManager
-python .\scripts\search_dota2_api.py --kind js --query SendCustomGameEventToServer
-python .\scripts\search_dota2_api.py --kind css --query flow-children
-python .\scripts\search_dota2_api.py --kind panel --query DOTAAbilityImage
-python .\scripts\detect_tstl_project.py <path-to-addon>
-python .\scripts\detect_solid_panorama_project.py <path-to-addon>
+```text
+python scripts/search_dota2_api.py --kind lua --query CustomGameEventManager
+python scripts/search_dota2_api.py --kind js --query SendCustomGameEventToServer
+python scripts/search_dota2_api.py --kind css --query flow-children
+python scripts/search_dota2_api.py --kind panel --query DOTAAbilityImage
+python scripts/detect_tstl_project.py ADDON_ROOT
+python scripts/detect_solid_panorama_project.py ADDON_ROOT
 ```
 
-When references are missing or stale, refresh them from this skill directory:
+Search for a specific Lua constant where possible. An enum-name match includes all members and `--limit` caps rows only. Panel documentation results include the panel name and matching excerpt.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\update_references.ps1
-```
+Treat a detector's `error` field as an unreadable configuration. Inspect that file before choosing a source tree. When the task requires updating the snapshots, follow the [refresh procedure](references/upstream-source-map.md#update-policy).
 
 ## Boundaries
 
@@ -77,10 +54,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\update_references.ps1
 - KV files define data and engine bindings. Verify `ScriptFile`, `BaseClass`, `AbilitySpecial`, modifier names, and localization tokens against Lua and Panorama usage.
 - CSS is Panorama CSS, not browser CSS. Check the DOTA2 CSS reference before using modern web CSS.
 - XML panels are Panorama panels, not DOM elements. Check panel-specific attributes/events before assuming browser semantics.
-- TSTL changes should preserve emitted Lua semantics. Be careful with `this`, multi-return values, Lua arrays/tables, decorators, module imports, and APIs that rely on Lua colon-call behavior.
-- Generated Lua and generated Panorama JS are build artifacts in TSTL template projects. Prefer fixing `src/**/*.ts` and then running the repo's build/typecheck command.
-- SolidJS Panorama is not browser DOM work. Components render into Panorama panels, use Panorama events/attributes, and must respect Panorama CSS/XML limitations.
-- Solid effects and subscriptions must clean up `GameEvents`, `CustomNetTables`, timers, and panel handlers with `onCleanup` or the project's helper utilities.
+- Clean up Solid subscriptions, timers, and panel handlers with `onCleanup` or the project's helper utilities.
 
 ## Common Workflows
 
@@ -88,17 +62,10 @@ For Lua ability or modifier work:
 
 1. Find the KV entry and `ScriptFile`.
 2. Inspect Lua class names, `LinkLuaModifier`, intrinsic modifiers, and special value reads.
-3. Use Dota2 MCP API/runtime tools when available; otherwise search the Lua API snapshot for engine calls.
+3. Check engine calls against runtime APIs or the Lua snapshot.
 4. Validate server/client boundary and authority.
 
-For TSTL vscripts work:
-
-1. Run or emulate `scripts/detect_tstl_project.py` to find `package.json`, `tsconfig.json`, TSTL packages, and source/output roots.
-2. Read `references/tstl-dota2.md` before changing TypeScript semantics.
-3. Trace from KV `ScriptFile` to generated Lua and then back to `src/vscripts/**/*.ts`.
-4. Prefer source edits in TypeScript and validate with the repository's scripts such as `npm run build`, `npm run build:vscripts`, `npm run dev`, or `npx tstl -p tsconfig.json`, depending on what exists.
-5. For live verification, prefer watch/build plus `console_send(commands="reload_script")` and `console_output(channel="VScript", level=3)` before restarting the map.
-6. If build commands need dependencies or network, ask for permission or report the missing dependency clearly.
+For TSTL vscripts, run or emulate `scripts/detect_tstl_project.py` and follow [the TSTL guide](references/tstl-dota2.md) before changing TypeScript semantics. Trace KV `ScriptFile` through generated Lua to TypeScript, then run the project's build or typecheck. If dependencies or network access require permission, obtain it or report the blocked check and inspect the source and configuration. For live verification, check the VScript log after reloading, using `console_output(channel="VScript", level=3)` where available.
 
 For Panorama UI work:
 
@@ -106,32 +73,18 @@ For Panorama UI work:
 2. Search JS APIs for `GameEvents`, `CustomNetTables`, `Players`, `Entities`, or `Abilities`.
 3. Search CSS and panel references for unsupported properties or wrong panel attributes.
 4. Trace event flow between JS and Lua through `CustomGameEventManager` and `GameEvents`.
-5. When live MCP tools are available, use `console_output` with `PanoramaScript` and the Panorama API/CSS/event tools to confirm runtime errors and supported UI APIs.
+5. For live tests, check the PanoramaScript channel for runtime errors and verify API, CSS and event support.
 
-For SolidJS Panorama UI work:
-
-1. Run or emulate `scripts/detect_solid_panorama_project.py` to find `package.json.panorama`, Solid dependencies, source roots, build scripts, and output roots.
-2. Read `references/solid-panorama-ui.md` before changing Solid rendering, reactivity, generated XML/CSS, or manifest behavior.
-3. Trace a UI entry from `package.json.panorama` to `solid/src/ui/<name>/<name>.tsx`, then to generated `content/<addon>/panorama/scripts/custom_game/<name>.js`, layout XML, styles, and `custom_ui_manifest.xml`.
-4. Prefer source edits in TSX/Less/SCSS/declarations/build plugins and validate with `npm run build:solid` or the project's equivalent command.
-5. Keep DOTA2 trust boundaries: Solid/Panorama may send intent and render replicated state, but server vscripts remain authoritative.
+For SolidJS Panorama, run or emulate `scripts/detect_solid_panorama_project.py` and follow [the Solid guide](references/solid-panorama-ui.md) before changing rendering, reactivity, or build output. Trace the `package.json.panorama` entry through TSX to the generated assets and manifest. Run `npm run build:solid` or the project equivalent.
 
 For synchronization bugs:
 
 1. Identify whether state should be push event, net table, or local-only UI state.
 2. In Lua, inspect `CustomGameEventManager:RegisterListener`, `CustomNetTables:SetTableValue`, and player validation.
 3. In JS, inspect `GameEvents.Subscribe`, `GameEvents.SendCustomGameEventToServer`, and `CustomNetTables.SubscribeNetTableListener`.
-4. When live MCP tools are available, inspect console output, entities/modifiers, and safe Lua expressions to confirm actual runtime state.
+4. During live testing, inspect console output, entities, modifiers and authorized read-only Lua expressions to confirm runtime state.
 5. Report stale state, trust boundary, and lifecycle risks separately.
 
 ## Output
 
-When explaining an API or fixing code, include:
-
-- Which layer is involved: Lua server, Panorama JS, CSS/XML, KV, or localization.
-- The exact project files and API references used.
-- Any server/client trust boundary.
-- Whether the code is source TypeScript or generated Lua/JS.
-- Whether SolidJS Panorama source or generated Panorama assets were changed.
-- Whether Dota2 MCP live evidence was used, or why the work fell back to bundled/offline references.
-- Any reference freshness caveat if the bundled snapshot was not refreshed in the current turn.
+Name the affected layer, source files, generated artifacts, API references and any server/client trust boundary. State which builds or runtime checks ran. For offline evidence, explain the gap and identify any snapshot freshness limits.

@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-在 `skills/agent/trim-cot-leakage/SKILL.md` 中恢复完整的「什么是非泄漏」边界清单，并做通用化。宿主无关的措辞取代 deepseek-harness 的具体细节：lint-disable `-- reason` 子句、coverage-ignore 理由与 empty-catch 说明取代 oxlint 示例，design-artifact 名称（某个 Figma frame）与标准小节（RFC 9110 §10.1.5）并列为外部可解析的具名示例。8 类 taxonomy 与唯一测试保持不变。工作流排除改为「绝不触碰 `vendor/`、封存 Agent Note，或录制 fixture 与 snapshot」。边界清单保持内联——恢复后的正文为 44 行，低于把它挪进 `references/` 的约 60 行阈值。本记录恢复而非推翻 [2026-08-18-publish-general-skills](2026-08-18-publish-general-skills.md) 记录的解耦决策。
+在 `skills/agent/remove-session-residue/SKILL.md` 中恢复完整的「什么是非泄漏」边界清单，并做通用化。宿主无关的措辞取代 deepseek-harness 的具体细节：lint-disable `-- reason` 子句、coverage-ignore 理由与 empty-catch 说明取代 oxlint 示例，design-artifact 名称（某个 Figma frame）与标准小节（RFC 9110 §10.1.5）并列为外部可解析的具名示例。8 类 taxonomy 与唯一测试保持不变。工作流排除改为「绝不触碰 `vendor/`、封存 Agent Note，或录制 fixture 与 snapshot」。边界清单保持内联——恢复后的正文为 44 行，低于把它挪进 `references/` 的约 60 行阈值。本记录恢复而非推翻 [2026-08-18-publish-general-skills](2026-08-18-publish-general-skills.md) 记录的解耦决策。
 
 ## 备选方案
 
@@ -20,6 +20,6 @@ Status: implemented
 
 ## 后果
 
-- `skills/agent/trim-cot-leakage/SKILL.md` 从 40 行增至 44 行，重新点名遍历必须保留的防误报边界项。
+- `skills/agent/remove-session-residue/SKILL.md` 从 40 行增至 44 行，重新点名遍历必须保留的防误报边界项。
 - 本 skill 保持宿主无关：被列举的保留项使用宿主无关示例（RFC 小节、Figma frame 名称、`vendor/`、`#1470`），而非 deepseek-harness 的路径或命令。
 - 工作流排除现在覆盖 vendored 代码与录制 fixture、snapshot，而不只是封存 Agent Note。

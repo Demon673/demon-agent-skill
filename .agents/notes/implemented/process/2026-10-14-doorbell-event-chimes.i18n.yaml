@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write .agents/notes/implemented/process/2026-10-14-doorbell-event-chimes.md
-2026-10-14-doorbell-event-chimes.md: 3e5929dde3918da293fd8cc93ee28e26f6d0217e
-2026-10-14-doorbell-event-chimes.zh.md: 56a33fccb599ca0d0baa9f6a8e96e2ecfd8c8433
+2026-10-14-doorbell-event-chimes.md: add4f23d1079a1f09c34666bb638f53d6edf1cd8
+2026-10-14-doorbell-event-chimes.zh.md: b7fce74103b2022911615113fcd5218fadb77f77

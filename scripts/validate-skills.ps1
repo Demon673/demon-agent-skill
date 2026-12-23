@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string] $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path,
+    [string] $RepoRoot,
     [string[]] $SkillPath,
     [string] $Python = 'python',
     [string] $SkillCreatorRoot,
@@ -8,6 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if (!$PSBoundParameters.ContainsKey('RepoRoot')) { $RepoRoot = Split-Path -Parent $PSScriptRoot }
 
 $requirements = Join-Path $RepoRoot 'requirements\skill-validation.txt'
 $venvRoot = Join-Path $RepoRoot '.venv\skill-validation'
@@ -23,11 +24,11 @@ if (!(Test-Path -LiteralPath $venvPython)) {
     & $Python -m venv $venvRoot
 }
 
-function Test-YamlAvailable {
+function Test-ValidationDependencies {
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        & $venvPython -c "import yaml" *> $null
+        & $venvPython -c "import yaml, PIL, skimage" *> $null
         return $LASTEXITCODE -eq 0
     }
     finally {
@@ -35,11 +36,11 @@ function Test-YamlAvailable {
     }
 }
 
-$hasYaml = Test-YamlAvailable
+$hasDependencies = Test-ValidationDependencies
 
-if (!$hasYaml) {
+if (!$hasDependencies) {
     if ($NoInstall) {
-        throw "PyYAML is not installed in $venvRoot. Rerun without -NoInstall to install validation dependencies."
+        throw "A validation dependency is not installed in $venvRoot. Rerun without -NoInstall to install validation dependencies."
     }
 
     Write-Host "installing validation dependencies"
@@ -48,8 +49,8 @@ if (!$hasYaml) {
         throw "Failed to install validation dependencies from $requirements"
     }
 
-    if (!(Test-YamlAvailable)) {
-        throw "PyYAML is still unavailable after dependency installation."
+    if (!(Test-ValidationDependencies)) {
+        throw "A validation dependency is still unavailable after dependency installation."
     }
 }
 
@@ -91,7 +92,7 @@ function Get-SkillDirectories {
     }
 
     Get-ChildItem -Path $skillsRoot -Filter SKILL.md -Recurse -File |
-        Where-Object { $_.FullName -notmatch "[\\/]node_modules[\\/]" -and $_.FullName -notmatch "[\\/]deprecated[\\/]" } |
+        Where-Object { $_.FullName -notmatch "[\\/]node_modules[\\/]" -and $_.FullName -notmatch "[\\/](deprecated|vendor)[\\/]" } |
         ForEach-Object { $_.Directory.FullName } |
         Sort-Object -Unique
 }
@@ -149,7 +150,30 @@ function Test-PluginManifest {
     }
 
     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-    $actual = @($manifest.skills | Sort-Object)
+    $market = Get-Content -LiteralPath (Join-Path $RepoRoot '.claude-plugin/marketplace.json') -Raw | ConvertFrom-Json
+    if ($manifest.skills -isnot [array] -or !$manifest.skills.Count -or
+        $market.plugins -isnot [array] -or !$market.plugins.Count) {
+        throw 'Plugin roots and marketplace plugins must be nonempty arrays'
+    }
+    foreach ($root in $manifest.skills) {
+        if ($root -isnot [string] -or $root -cnotmatch '^\./skills/[a-z0-9-]+$') { throw "Invalid plugin root: $root" }
+    }
+    $actual = @(foreach ($group in $market.plugins) {
+        if ($group.name -isnot [string] -or $group.name -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$' -or
+            $group.skills -isnot [array] -or !$group.skills.Count -or
+            $group.source -isnot [string] -or $group.source -cnotin $manifest.skills) {
+            throw "Invalid marketplace group: $($group.name)"
+        }
+        foreach ($item in $group.skills) {
+            if ($item -isnot [string] -or $item -cnotmatch '^\./[a-z0-9-]+$') { throw "Invalid grouped path: $item" }
+            $group.source + '/' + $item.Substring(2)
+        }
+    })
+    foreach ($list in @($market.plugins.name, $actual, $manifest.skills)) {
+        if ($list | Group-Object | Where-Object Count -gt 1) { throw 'Duplicate plugin manifest entry' }
+    }
+    $roots = @($market.plugins.source | Sort-Object -Unique)
+    if (Compare-Object $roots $manifest.skills -CaseSensitive) { throw 'Plugin roots disagree with marketplace' }
     $expected = @(
         $SkillDirs |
             ForEach-Object {
@@ -158,8 +182,8 @@ function Test-PluginManifest {
             Sort-Object
     )
 
-    $missing = @($expected | Where-Object { $_ -notin $actual })
-    $extra = @($actual | Where-Object { $_ -notin $expected })
+    $missing = @($expected | Where-Object { $_ -cnotin $actual })
+    $extra = @($actual | Where-Object { $_ -cnotin $expected })
 
     if ($missing.Count -gt 0 -or $extra.Count -gt 0) {
         $parts = @()
@@ -172,7 +196,7 @@ function Test-PluginManifest {
         throw "Plugin manifest is out of date ($($parts -join '; '))"
     }
 
-    Write-Host "[ok] .claude-plugin/plugin.json"
+    Write-Host "[ok] plugin roots and marketplace groups"
 }
 
 $quickValidate = Resolve-QuickValidate -ExplicitSkillCreatorRoot $SkillCreatorRoot

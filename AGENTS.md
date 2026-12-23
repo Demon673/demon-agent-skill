@@ -15,7 +15,7 @@ This repository is a public Agent skills source repository. Treat it as the sour
 ## Skill Authoring Rules
 
 - Keep each skill focused on one reusable capability.
-- Write `SKILL.md` in English by default. Frontmatter: `name` (hyphen-case) and `description` (behavior-based, trigger-focused — the discovery surface) are required; `license`, `allowed-tools`, `metadata`, `disable-model-invocation`, `user-invocable` are optional standard fields.
+- Write `SKILL.md` in English by default. Frontmatter: `name` (hyphen-case) and `description` (behavior-based, trigger-focused — the discovery surface) are required; `license`, `allowed-tools`, `metadata`, `disable-model-invocation`, `user-invocable`, `disable-slash-command` are optional fields with host-specific support.
 - Keep `SKILL.md` concise; move detailed, conditional, or platform-specific material into `references/`, loaded only when the skill fires.
 - Invocation defaults to both model and user so a flow can cascade; mark `disable-model-invocation: true` only for a skill the model must never auto-fire and that no other skill needs to reach.
 - Each skill carries `agents/openai.yaml` (Codex metadata) beside `SKILL.md`.
@@ -43,7 +43,7 @@ For a whole-repository pass, run:
 .\scripts\validate-skills.ps1
 ```
 
-The default whole-repository pass may skip known upstream exceptions. Use `-Strict` only when intentionally cleaning those exceptions.
+The repository pass checks the category roots and every grouped skill against the installable directories.
 
 For documentation and Agent Note changes, run:
 

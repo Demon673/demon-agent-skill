@@ -5,7 +5,9 @@ description: 'Use when writing, moving, reviewing, or auditing documentation in 
 
 # Applying the documentation standard
 
-The documentation rules live in the repository's documentation standard (typically `docs/AGENTS.md`). This workflow covers placement, corpus audits, budgets, and validation across Markdown, JSDoc, and code comments. It is guidance, not a script; use `prose-standard` for required coverage and editorial judgment, and never treat length alone as a defect.
+The documentation rules live in the repository's documentation standard (typically `docs/AGENTS.md`). This workflow covers placement, corpus audits, budgets, and validation across Markdown, JSDoc, and code comments. It is guidance, not a script; use `prose-standard` when available or check factual claims and exceptions against their owners, and never treat length alone as a defect.
+
+For a local edit, inspect the affected document, its parent scope, incoming links and language pair. Reserve the full corpus scan for repository audits and changes that affect shared rules or budgets.
 
 ## Sources of truth (read, don't re-summarize)
 
@@ -42,8 +44,8 @@ Verify operational claims against the current source and exercise the documented
 
 After the structural pass, hunt the standard's slop checklist with the cheapest probes first. Verify and fetch the live base when reviewing a change, then run the repository's change-scope tool, when present, to identify committed and dirty paths before applying semantic judgment. After a retarget or base merge, rerun the report and audit prose introduced by the new base.
 
-1. Measure: the repository's budget gate with its list flag, then `git ls-files '*.md' ':(exclude)vendor/**' | xargs wc -w | sort -rn | head -30` to spot unbudgeted outliers.
-2. Hunt reasoning-transcript leakage — narrated history, dead design-session citations, review choreography, control-flow narration, test walkthroughs — with `trim-cot-leakage`, which defines the taxonomy, recall batteries, and rules for what to keep or delete. Preserve only a non-obvious contract or durable rationale; the same rationale repeated beside sibling methods keeps one home.
+1. Measure: the repository's budget gate with its list flag, then `git ls-files '*.md' ':(exclude,glob)**/vendor/**' -z | xargs -0 wc -w | sort -rn | head -30` to spot unbudgeted outliers.
+2. Hunt reasoning-transcript leakage — narrated history, dead design-session citations, review choreography, control-flow narration, test walkthroughs — using the session-residue checks in `prose-standard` when available. Preserve resolvable issue citations, protocol versions and live state descriptions. Preserve only a non-obvious contract or durable rationale; the same rationale repeated beside sibling methods keeps one home.
 3. Hunt duplication by grepping distinctive phrases. Keep one home and replace other copies with links.
 4. Replace hand-written catalogs, test/status inventories, and JSDoc restatements with the authoritative tree, script, or generated reference.
 5. In `implemented/` Agent Notes, remove migration plans, acceptance-task checklists, and future-tense spec language. Keep concise verification contracts that identify the behaviors and tiers pinning the shipped decision, plus named coverage gaps.

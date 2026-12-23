@@ -1,4 +1,4 @@
 interface:
-  display_name: "Archive Agent Notes"
-  short_description: "Audit and freeze low-value Agent Notes"
+  display_name: "Manage Agent Notes"
+  short_description: "Review, archive and restore project decision records"
   default_prompt: "Use $archive-agent-notes to audit Agent Notes and archive low-future-value records."

@@ -4,10 +4,10 @@ Diagnose runtime issues in Roblox experiences. Establish a reproducible path fir
 
 ## Diagnostic order
 
-1. Reproduce the issue: ask whether it happens in Play Solo, Start Server + Players, a live server, or on a specific device; collect Output errors, stack traces, trigger steps, player count, and network conditions.
+1. Identify the affected mode (Play Solo, Start Server + Players, live server) and device from available evidence. Gather Output errors, stack traces, trigger steps, player count, and network conditions. Reproduce in the matching mode when possible. Ask only about missing details that change the diagnosis.
 2. Narrow the boundary: determine whether the issue lives in Server, Client, Replication, Physics, UI, DataStore, or an external service; find the relevant Script, LocalScript, ModuleScript, and Remote.
 3. Trace the data flow: input source (player input, touch, ProximityPrompt, UI button, Remote); state storage (Attribute, ValueObject, CollectionService tag, module cache, DataStore); output (UI, character state, physics object, network replication, save data).
-4. Add minimal instrumentation: print key Remote parameters, player UserId, Instance path, and state version; sample or gate high-frequency events so Output is not flooded; keep temporary logs easy to remove.
+4. For authorized debugging, add minimal temporary logging of relevant non-sensitive Remote fields, a session-local player identifier, Instance path and state version. Sample high-frequency events. In a read-only review, identify the logging points instead.
 5. Regress after the fix: cover at least the relevant cases among solo, multi-player, respawn, leave-and-rejoin, server shutdown, low frame rate, and high latency.
 
 ## Common anchor points

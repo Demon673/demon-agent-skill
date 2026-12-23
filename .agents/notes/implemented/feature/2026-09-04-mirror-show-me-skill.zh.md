@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-把上游 [`show-me` SKILL.md](../../../../skills/agent/show-me/SKILL.md) 逐字节发布到 `skills/agent/show-me`，将上游 [`LICENSE`](../../../../skills/agent/show-me/LICENSE.upstream) 保留为 `LICENSE.upstream`，并添加本地元数据：一个 [`agents/openai.yaml`](../../../../skills/agent/show-me/agents/openai.yaml) 以及插件[清单](../../../../.claude-plugin/plugin.json)中的一个条目。手动 [`sync-show-me.ps1`](../../../../scripts/sync-show-me.ps1) 将一个 ref（默认为 `main`）解析为当前提交，下载这两个文件、校验 SKILL.md，并检查两者的 SHA-256 哈希。`-Check` 检测漂移而不写入；正常运行只复制已更改或缺失的镜像文件，并保留本地新增。
+把上游 [`show-me` SKILL.md](../../../../skills/agent/show-me/SKILL.md) 逐字节发布到 `skills/agent/show-me`，将上游 [`LICENSE`](../../../../skills/agent/show-me/LICENSE.upstream) 保留为 `LICENSE.upstream`，并添加本地元数据：一个 [`agents/openai.yaml`](../../../../skills/agent/show-me/agents/openai.yaml) 以及插件[清单](../../../../.claude-plugin/marketplace.json)中的一个条目。手动 [`sync-show-me.ps1`](../../../../scripts/sync-show-me.ps1) 将一个 ref（默认为 `main`）解析为当前提交，下载这两个文件、校验 SKILL.md，并检查两者的 SHA-256 哈希。`-Check` 检测漂移而不写入；正常运行只复制已更改或缺失的镜像文件，并保留本地新增。
 
 ## 备选方案
 

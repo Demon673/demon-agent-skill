@@ -30,9 +30,9 @@ The route documentation work travels: review a change, simplify what it surfaces
 2. **`doc-standards`** — when the change touches documentation, run the structural pass and audit probes so the docs land in the right home, at the right detail, under budget. The review hands off here for doc changes.
 3. **`find-simplifications`** — take the dead, duplicated, speculative, or over-built surface the review surfaced, and turn the worthwhile ones into proposed Agent Notes or TODO markers. The review and docs steps hand off here.
 4. **`archive-agent-notes`** — when a change makes an owning note obsolete, classify and archive the superseded records. A simplification hands off here.
-5. **Bilingual pairs** — update routine counterparts directly in the same pass, using the host's terminology and pairing recorder. Invoke `translate-docs` for an explicit whole-document translation, batch of counterparts, or pairing audit.
+5. **Bilingual pairs** — update routine counterparts directly in the same pass, using the host's terminology and pairing recorder. Invoke `sync-bilingual-docs` for an explicit whole-document translation, batch of counterparts, or pairing audit.
 
-The flow cascades — `workspace-standards-review → doc-standards (when docs touched) → find-simplifications → archive-agent-notes` — and closes with pairing verification. `translate-docs` is a conditional extension for explicit translation tasks; each skill remains independently invocable.
+The flow cascades — `workspace-standards-review → doc-standards (when docs touched) → find-simplifications → archive-agent-notes` — and closes with pairing verification. `sync-bilingual-docs` is a conditional extension for explicit translation tasks; each skill remains independently invocable.
 
 ## The governance run
 
@@ -40,7 +40,7 @@ A whole-repository pass when asked to govern, standardize, or audit the reposito
 
 1. **Foundation** — the root `AGENTS.md` pointer, the documentation standard, the Agent Note tree, the bilingual pairing contract, the session-discipline lines, and the documentation budget gate must exist; missing ones come from `setup-demon-skills`.
 2. **Audit** — `doc-standards` runs the structural pass and the six corpus probes; report a non-compliance list naming each document, the violated clause, and the owning fix skill.
-3. **Fix by domain, after the user confirms scope** — structure, placement, budgets → `doc-standards`; prose → `prose-standard`; leakage → `trim-cot-leakage`; dead surface → `find-simplifications`; routine pairs → direct counterpart updates; explicit translation tasks → `translate-docs`; superseded notes → `archive-agent-notes`.
+3. **Fix by domain, after the user confirms scope** — structure, placement, budgets → `doc-standards`; prose → `prose-standard`; leakage → `remove-session-residue`; dead surface → `find-simplifications`; routine pairs → direct counterpart updates; explicit translation tasks → `sync-bilingual-docs`; superseded notes → `archive-agent-notes`.
 4. **Close out** — the documentation gates and `git diff --check`, re-record touched pairs, one Agent Note per non-trivial change, word deltas in the PR body — then the main flow takes the change home.
 
 Every step confirms with the user before writing; a fix that changes promised behavior goes through a proposed Agent Note first.
@@ -50,8 +50,8 @@ Every step confirms with the user before writing; a fix that changes promised be
 Four skills run beneath the flow and are reachable on their own when the prose or document structure, not the process, is the problem:
 
 - **`prose-standard`** — the base: preserve the complete proposition, then remove reasoning transcripts, repetition, and decoration. Owns editorial judgment and coverage.
-- **`trim-cot-leakage`** — one smell: prose whose vantage is the authoring session (dead citations, change narration, review choreography). Restate the facts, delete the transcript.
-- **`prune-prompt-pollution`** — another smell: negation priming, absence declarations, stale meta-narrative, strawman warnings. Restate the positive target or the consequence.
+- **`remove-session-residue`** — one smell: prose whose vantage is the authoring session (dead citations, change narration, review choreography). Restate the facts, delete the transcript.
+- **`clean-agent-instructions`** — another smell: negation priming, absence declarations, stale meta-narrative, strawman warnings. Restate the positive target or the consequence.
 - **`doc-standards`** — the structure side: placement, tutorial/reference classification, corpus audits, and budget-gate probes. Owns where documents live and how they are shaped; prose-standard owns how they read.
 
 ## Standalone
@@ -59,10 +59,10 @@ Four skills run beneath the flow and are reachable on their own when the prose o
 Off the main flow; reach for each on its own trigger.
 
 - **`pre-push-checks`** — before pushing, select the narrowest checks that cover the outgoing diff; protect history-rewriting pushes with `--force-with-lease`.
-- **`merging-stacked-prs`** — land a stack of dependent GitHub PRs through `gh stack`; layers with Matt's `resolving-merge-conflicts`.
+- **`merge-stacked-changes`** — inspect and land dependent PRs or MRs using the host’s merge rules; layers with Matt's `resolving-merge-conflicts`.
 - **`workflow-capture`** — turn a proven or requested workflow into a reusable skill.
 - **`record-browser-gif`** — record browser/Web UI demos as evidence GIFs for GUI-changing PRs.
-- **`agent-doorbell`** — install hook-based desktop/audio reminders for agent stop and attention events.
+- **`manage-agent-notifications`** — install hook-based desktop/audio reminders for agent stop and attention events.
 - **`dota2-custom-game-dev`** — DOTA2 custom game addons.
 - **`roblox-luau-developer`** — Roblox Luau development, debugging, and Rojo sync.
 - **`roblox-typescript-developer`** — Roblox TypeScript (roblox-ts) development.

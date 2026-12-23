@@ -107,7 +107,7 @@ def iter_css(query: str) -> Iterable[dict[str, Any]]:
             }
 
 
-def iter_panel(query: str) -> Iterable[dict[str, Any]]:
+def iter_panel(query: str, max_chars: int = 500) -> Iterable[dict[str, Any]]:
     panel_json = load_json(RESOURCE_ROOT / "PanelList.json")
     for panel, item in panel_json.items():
         if query in panel.lower() or contains_query(item, query):
@@ -116,20 +116,29 @@ def iter_panel(query: str) -> Iterable[dict[str, Any]]:
     md_path = RESOURCE_ROOT / "PanelList.md"
     if md_path.exists():
         text = md_path.read_text(encoding="utf-8", errors="replace")
-        blocks = text.split("\n# ")
-        for block in blocks:
-            if query in block.lower():
-                yield {
-                    "kind": "panorama-panel-doc",
-                    "excerpt": trim(block.replace("\r", ""), 1200),
-                }
+        for block in text.removeprefix("# ").split("\n# "):
+            match = block.lower().find(query)
+            if match < 0:
+                continue
+            start = 0
+            if match + len(query) > max_chars:
+                # Keep the matching row in view, even when it exceeds the excerpt budget.
+                row = block.rfind("\n", 0, match) + 1
+                start = max(row, match - max(0, max_chars - len(query)) // 2)
+            yield {
+                "kind": "panorama-panel-doc",
+                "panel": block.partition("\n")[0],
+                "excerpt": block[start:start + max_chars],
+            }
 
 
 def trim(value: Any, max_chars: int) -> Any:
     if not isinstance(value, str):
         return value
     text = value.strip()
-    return text if len(text) <= max_chars else text[: max_chars - 3].rstrip() + "..."
+    if len(text) <= max_chars or max_chars <= 3:
+        return text[:max_chars]
+    return text[: max_chars - 3].rstrip() + "..."
 
 
 def compact_result(result: dict[str, Any], max_chars: int) -> dict[str, Any]:
@@ -150,7 +159,9 @@ def main() -> int:
     parser.add_argument("--max-chars", type=int, default=500)
     args = parser.parse_args()
 
-    query = args.query.lower()
+    query = args.query.strip().lower()
+    if not query or args.limit < 1 or args.max_chars < 1:
+        parser.error("Provide a non-empty query and positive --limit and --max-chars")
     iterators = []
     if args.kind in ("all", "lua"):
         iterators.append(iter_lua(query))
@@ -159,7 +170,7 @@ def main() -> int:
     if args.kind in ("all", "css"):
         iterators.append(iter_css(query))
     if args.kind in ("all", "panel"):
-        iterators.append(iter_panel(query))
+        iterators.append(iter_panel(query, args.max_chars))
 
     count = 0
     for iterator in iterators:

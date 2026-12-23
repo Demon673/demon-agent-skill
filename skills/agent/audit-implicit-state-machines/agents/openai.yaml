@@ -1,0 +1,4 @@
+interface:
+    display_name: "Implicit State Machine Audit"
+    short_description: "Audit implicit state machines and model-check invariants"
+    default_prompt: "Use $audit-implicit-state-machines to trace each event, guard and side effect, compare any prior audit, check risky event orders with available tools, and identify unverified behavior."

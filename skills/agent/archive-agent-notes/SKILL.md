@@ -3,9 +3,11 @@ name: archive-agent-notes
 description: Use when adding, pruning, archiving, restoring, or reviewing Agent Notes.
 ---
 
-# Archiving Agent Notes
+# Manage Agent Notes
 
 Reduce the active decision corpus without erasing history that can still guide work. Judge every note semantically; word count and age are discovery aids, never archive criteria.
+
+Start with classification. Before moving, sealing, rejecting or deleting a note, check that the user authorized that operation for the affected notes. Otherwise report candidates and stop before those changes.
 
 ## Read the contracts
 
@@ -13,7 +15,7 @@ Read the repository's Agent Note rules, archive instructions, and the applicable
 
 ## Check supersession when adding a note
 
-Apply the repository's note-creation criteria before drafting. Every new note triggers a scoped audit of active notes covering the same decision, mechanism, or rejected alternative. Classify each full or partial supersession while writing the new note: archive qualifying implemented triplets in the same PR, retain and cross-link partial supersessions or independently useful rationale, reject obsolete proposals, and delete rejected notes that no longer prevent a plausible mistake. Apply the consolidation rule when the new owner absorbs every unique proposition, deleting the absorbed triplet whole; do not defer a known match.
+Apply the repository's note-creation criteria before drafting. Every new note triggers a scoped audit of active notes covering the same decision, mechanism, or rejected alternative. Classify each full or partial supersession while writing the new note. Within the authorized scope, archive qualifying implemented triplets in the same PR, retain and cross-link partial supersessions or independently useful rationale, reject obsolete proposals, and delete rejected notes that no longer prevent a plausible mistake. Apply the consolidation rule when the new owner absorbs every unique proposition, deleting the absorbed triplet whole; do not defer a known match.
 
 ## Classify by future value
 
@@ -32,7 +34,7 @@ Do not archive toward a quota. Inspect every note in scope, classify analogous g
 3. Move the complete `foo.md`, `foo.zh.md`, and `foo.i18n.yaml` triplet from `implemented/{class}/` to `archived/{class}/`; `implemented` is deliberately absent from the archive path.
 4. Search for inbound links from active prose. Redirect them to current authority, retarget them to the archived path only when the historical snapshot is intentionally cited, or delete them. Never verify or repair links out of the archived note.
 
-When inbound-link repair edits an active bilingual doc, follow the repository's lightweight pairing routine and update its counterpart in the same change. Use `translate-docs` for an explicitly requested extended translation workflow.
+When inbound-link repair edits an active bilingual doc, follow the repository's lightweight pairing routine and update its counterpart in the same change. Use `sync-bilingual-docs` for an explicitly requested extended translation workflow.
 
 After the triplet is sealed, never edit, move, translate, reformat, or delete it. Archived notes remain valid inbound-link targets but are historical snapshots, not authority for current behavior.
 

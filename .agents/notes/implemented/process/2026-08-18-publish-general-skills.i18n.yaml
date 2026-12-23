@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write .agents/notes/implemented/process/2026-08-18-publish-general-skills.md
-2026-08-18-publish-general-skills.md: ca519f6b701ed75e94f311a2568dd6b7086212a6
-2026-08-18-publish-general-skills.zh.md: 0be7e7727dc9a65989a4adf2dc9c47fd5acfb01d
+2026-08-18-publish-general-skills.md: 5745190c88f310560297ab3d93e394e2de549e88
+2026-08-18-publish-general-skills.zh.md: 24c71f19be499ca69e6af08c8f2c5481055f2ca3

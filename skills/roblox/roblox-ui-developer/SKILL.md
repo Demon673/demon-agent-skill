@@ -1,23 +1,21 @@
 ---
 name: roblox-ui-developer
-description: Roblox UI development — author, review, and fix on-screen interfaces such as HUDs, menus, shops, and inventories. Use when building Roblox UI, when an interface breaks on a phone or another device, when it duplicates or vanishes after respawn, when a controller cannot drive a menu, or when the UI was generated as one giant LocalScript.
+description: Use to build or review Roblox HUDs, menus, shops, and inventories, or fix layout, input, controller focus, motion, and screen lifecycle across Luau and TSX. For stale data, trace replication first.
 ---
 
 # Roblox UI Developer
-
-Author and review on-screen Roblox interfaces: authored Instance hierarchies, responsive layout, input and focus, motion, and cross-device verification. This skill owns Roblox's UI Instances and APIs; gameplay scripting and the server/client boundary belong to the sibling skills under Related.
 
 ## Read the visual language before designing
 
 - Inventory the existing interfaces: the `ScreenGui`s under `StarterGui`, their naming, fonts, palette, icon family, spacing, corners, strokes, and tween timing.
 - Extend that language. Where none exists, define one small token ModuleScript and read from it.
-- Capture the current screens before changing them, and take control, screen, and theme names from the project.
+- Capture the current screens before changing them when possible. Otherwise use supplied views or inspect the authored hierarchy and record the missing visual baseline. Take names from the project.
 
 ## Keep the hierarchy authored
 
 - `StarterGui` holds the authored template; Roblox clones it into each player's `PlayerGui`.
 - Author the shell as named, editable Instances that read clearly in Explorer. Procedural creation carries the genuinely data-driven repetition — grid cells, list rows — and one small controller carries the behaviour.
-- In a react-lua, Fusion, or roblox-ts project the whole screen is components, and that generated tree is the authored form there: keep the component boundaries and the state small, and take the build path from `roblox-typescript-developer`.
+- For React Lua or Fusion screens, edit the components that generate the UI. Keep state local to small components. For `.ts` or `.tsx` compiled by `rbxtsc`, rebuild from source. Native Luau components use the project's Luau workflow.
 - Decide `ResetOnSpawn` per screen, and reacquire the clone from `PlayerGui` after a respawn.
 
 ## Lay out for the smallest and the largest screen
@@ -64,7 +62,7 @@ Read `references/input-selection-motion.md` for the modal focus recipe, the depr
 
 - Name the configurations actually exercised — desktop, narrow portrait, mobile landscape, tablet-like, console/gamepad — and respawn once during the pass.
 - Exercise open and close, empty and full content, long text, disabled and error states, and both scroll ends.
-- Use Studio's Device Emulator and Controller Emulator; a real controller or phone when available.
+- Use Studio's Device Emulator and Controller Emulator and real devices when available. Without Studio, inspect constraints and event wiring, then list untested viewport and input cases.
 - Grade the evidence: executed in Studio, statically checked, prepared but not run, or unverified. Never present the latter three as a Studio pass.
 
 ## Output
@@ -74,7 +72,7 @@ Read `references/input-selection-motion.md` for the modal focus recipe, the depr
 - Device coverage: which configurations were checked, and which defects remain.
 - Verification: emulators and checks actually run.
 
-## Related
+## Optional companion skills
 
 - `roblox-luau-developer` — gameplay scripting, the server/client boundary, replication, DataStore, and Rojo projects.
 - `roblox-typescript-developer` — roblox-ts projects, including UI authored in TypeScript.

@@ -1,0 +1,4 @@
+interface:
+    display_name: "Compare Visuals"
+    short_description: "Locate and explain differences between images"
+    default_prompt: "Use $compare-visuals to locate and explain the differences between these visuals and assess the requested acceptance criteria."

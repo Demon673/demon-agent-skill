@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sync Bilingual Docs"
+  short_description: "Translate and verify paired English and Simplified Chinese documents"
+  default_prompt: "Use $sync-bilingual-docs to synchronize and verify paired English and Simplified Chinese documents."

@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write docs/skills-map.md
-skills-map.md: 93151b3ecbe5c98887f117ef0f40a0fea2ba8174
-skills-map.zh.md: b6c9cfe32e846166263345af2722071f2d171f07
+skills-map.md: ed7340c70c77db48154ddcf86dbcf55907a0bbc4
+skills-map.zh.md: b5306b0464b3f8f1f85395410ede2d3788797238

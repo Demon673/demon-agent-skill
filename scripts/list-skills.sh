@@ -3,6 +3,6 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
-find skills -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' \
+find skills -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/vendor/*' \
   | sed 's|/SKILL.md$||' \
   | sort

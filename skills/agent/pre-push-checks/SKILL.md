@@ -16,7 +16,7 @@ git status --short --branch
 git rev-parse --show-toplevel
 ```
 
-2. Verify the live base or stack parent, then inspect the complete scope against it. Prefer the repository's change-scope tool, when present: it never guesses or fetches a base, so supply the ref you verified and add its head option only when inspecting a commit other than `HEAD` (in a pnpm repository, for example, `pnpm --silent run change-scope --base <verified-base-ref>`). Without that tool, fall back to `git diff --stat origin/$(git branch --show-current) 2>/dev/null || git diff --stat HEAD~1`.
+2. Verify the live base or stack parent, then inspect the complete scope against it. Prefer the repository's change-scope tool, when present: it never guesses or fetches a base, so supply the ref you verified and add its head option only when inspecting a commit other than `HEAD` (in a pnpm repository, for example, `pnpm --silent run change-scope --base <verified-base-ref>`). Without it, run `git diff --stat <verified-base>...HEAD`, `git diff --cached --stat`, `git diff --stat` and `git status --short`. Include every outgoing commit, staged change, local edit and untracked input. If the base is unknown, resolve it before claiming coverage.
 
 Confirm the files the diff actually touches. After merging a changed base, rerun the scope report, reassess which checks the combined scope can still affect, and rerun only the checks the merge invalidated.
 
@@ -32,25 +32,11 @@ There is no universal local baseline. Every behavior change needs the narrowest 
 - **Skill changes** (new `SKILL.md`, frontmatter, body, or manifest): run your repository's skill validator against each changed skill directory, and confirm the manifest lists every skill.
 - **Docs or decision records:** run your repository's documentation checks (pairing, note format, budgets, links, wrap, archive).
 - **Bilingual pairs:** a change to either side updates the counterpart, then re-record the pair with your repository's pairing check; the pairing gate is green.
-- **Whitespace and layout:** `git diff --check`.
+- **Whitespace and layout:** check the outgoing range with `git diff --check <verified-base>...HEAD`, then run `git diff --cached --check` and `git diff --check`.
 
 Do not manually repeat a passing check merely because a commit or push follows, and do not run a broader suite for a change that only touches one skill or one doc.
 
-Use the runner's argument-forwarding syntax and check the reported selected test count. For `pnpm run <vitest-script> <file> -t <name>`, pass filters directly after the script name; a standalone `--` can prevent the name filter from reaching Vitest. Other launchers may require that separator.
-
-### Focus unit coverage on the affected source
-
-Test selection and coverage selection are separate. A test filter chooses which tests run, while the repository's coverage configuration otherwise measures a wider default set. When unit coverage is relevant, name both the owning tests and the source files or package whose coverage those tests must prove. In a Vitest repository:
-
-```sh
-pnpm exec vitest run packages/<group>/<package>/tests/<behavior>.spec.ts \
-  --coverage \
-  --coverage.include='packages/<group>/<package>/src/**/*.ts'
-```
-
-Use an exact source file when the behavior is truly confined to one module. Repeat `--coverage.include` for multiple affected files or packages, and pass every owning test file needed to exercise that scope. When the owning tests are unclear, discover a candidate set with the runner's dependency-graph mode (`pnpm exec vitest related packages/<group>/<package>/src/<changed>.ts --run --coverage --coverage.include='packages/<group>/<package>/src/<changed>.ts'` in Vitest), then inspect the selected tests before treating the run as evidence. The configured per-file coverage thresholds still apply inside the selected source scope.
-
-Dependency-graph discovery cannot see behavior reached only through configuration, dynamic loading, subprocesses, workers, built artifacts, or external providers; select those owning tests explicitly. When the selected scope fails a threshold, add its other relevant owning tests, or narrow the source scope only when the excluded modules cannot be affected. Do not use `--passWithNoTests`, lower coverage thresholds, or narrow `--coverage.include` merely to hide an uncovered affected file.
+Verify the selected test count and affected source coverage separately. Reject empty runs. For Vitest filters, indirect dependencies and per-file thresholds, use [focused coverage](references/coverage.md).
 
 ## Full local rehearsal
 

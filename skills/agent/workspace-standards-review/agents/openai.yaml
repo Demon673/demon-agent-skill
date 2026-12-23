@@ -1,4 +1,4 @@
 interface:
-  display_name: "Workspace Standards Review"
-  short_description: "Review a change against this workspace's standards"
+  display_name: "Review Repository Standards"
+  short_description: "Check a diff against the rules adopted by its repository"
   default_prompt: "Use $workspace-standards-review to review a change against this workspace's standards."

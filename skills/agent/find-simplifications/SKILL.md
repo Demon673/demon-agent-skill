@@ -1,6 +1,6 @@
 ---
 name: find-simplifications
-description: Use when working in a repository to find non-obvious simplification candidates — dead, duplicated, speculative, over-built, added-then-removed, or hand-rolled-where-a-dependency-exists surface across code, docs, and skills — and turn the worthwhile ones into proposed Agent Notes or inline TODO/FIXME/XXX markers; also when asked to audit or coalesce superseded Agent Notes, or fold worthwhile simplification ideas from another PR or branch.
+description: Find unused, duplicated or overbuilt code, docs and skills. Evaluate performance bottlenecks and simpler alternatives, consolidate superseded decisions or extract simplifications from another branch.
 ---
 
 # Finding simplifications
@@ -38,6 +38,14 @@ Trace the complete effect path before judging necessity:
 - Check whether consumers can read the authoritative value at the required time instead of keeping copied history, caches, invalidation events, or recovery state.
 - Separate availability from deployment policy. Optional service presence does not establish which behavior a caller requested.
 - Assess requirements, checks, and notes added by the change as design choices; they do not independently prove the new machinery is necessary.
+
+## Measure simplifications
+
+For a bottleneck, profile representative and worst-case inputs first. Ask which repeated work can disappear entirely. Pin the public outputs, ordering, side effects, resource ownership and failure modes. Compare before and after through the same entry point, including rejected inputs. Measure cold and warm runs separately, reporting sample count, median time, peak resource use when relevant and remaining costs. Treat line counts and aspirational speedups as exploration prompts. Flag changed behavior for a separate decision.
+
+## Review the boundary between code and model judgment
+
+For AI features, inspect both directions. Look for rule chains approximating intent and model calls deciding exact predicates. Compare removing the step, simplifying the current solution, deterministic code, a model and a combination. Use identical real inputs and counterexamples to compare missed cases, false positives, latency, cost, privacy and recovery. Keep authorization, write scope, arithmetic and release conditions enforceable. For example, code can list upstream changes and check evidence coverage while a model judges applicability. Reject a change without a demonstrated benefit.
 
 ## Survey broadly
 
@@ -91,34 +99,9 @@ Reject or downgrade a candidate when:
 
 When the user asks to reduce or coalesce the note tree, or a simplification makes an owning note obsolete, follow [the coalescing workflow](references/coalesce-notes.md): classify each old note fully or partially, consolidate through the note-archiving skill, and repair every inbound link before deleting a superseded triplet.
 
-## Write the Agent Note
+## Record the result
 
-Create one file per durable proposal under the repository's note tree — typically `.agents/notes/<lifecycle>/<class>/yyyy-mm-dd-topic.md` — following its lifecycle and classification rules. Keep prose paragraphs on one physical line and use relative Markdown links.
-
-Prefer this structure, adjusting when the idea needs it:
-
-- `# Agent Note: <action-oriented title>`
-- `Status: proposed`
-- `## Problem`: name the current API, cite the relevant files, and state the consumer evidence. Separate production callers from tests/docs.
-- `## Proposal`: say exactly what to remove, fold, demote, or rehome. Include tests, docs, READMEs, JSDoc, event-taxonomy, snapshot, and generated-file cleanup when relevant.
-- `## Alternatives considered`: name genuine alternatives and why they lose, following the repository's required note format.
-- `## Why not keep it?` or `## What we give up`: make the strongest counterargument legible.
-- `## Acceptance criteria`: observable end state and gates.
-- `## Risks`: public API changes, behavior changes, future product wants, and why the tradeoff is still reasonable.
-
-Be concrete enough that an implementing PR can follow the trail. Avoid vague "simplify this package" Agent Notes. When a proposal overlaps an existing Agent Note, consolidate the useful details into the existing one rather than creating a duplicate.
-
-## Inline TODO notes
-
-Use inline TODO/FIXME/XXX only for small, local cleanups that are clearly useful but not durable design decisions. Keep them short and actionable:
-
-- Name the smell with a stable tag, e.g. `TODO(double-default)` or `XXX(unused-default)`.
-- Explain why it is safe to revisit and what action would simplify it.
-- Do not add TODOs for speculative complaints or for behavior that needs an Agent Note-level decision.
-
-## When folding another PR or branch
-
-When folding simplification ideas from a sibling PR or branch, follow [the folding workflow](references/folding-prs.md): diff against the base branch, port only the non-overlapping candidates that meet the bar, and update the PR body.
+For advice only, report the finding and its evidence. When authorized to write a proposal, add a local TODO or fold a sibling PR, use [the output rules](references/proposals.md). Preserve existing records and approval boundaries.
 
 ## Validation and PR hygiene
 

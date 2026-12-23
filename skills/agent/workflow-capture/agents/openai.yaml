@@ -1,4 +1,7 @@
 interface:
-  display_name: "Workflow Capture"
-  short_description: "Capture a repeated workflow into a reusable artifact"
-  default_prompt: "Use $workflow-capture to capture a repeated workflow into the right reusable artifact."
+  display_name: "Capture Workflow as Skill"
+  short_description: "Turn a recurring procedure into a reusable skill"
+  default_prompt: "Use $workflow-capture to capture a repeated workflow into a reusable skill."
+
+policy:
+  allow_implicit_invocation: false

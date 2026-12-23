@@ -45,10 +45,16 @@ function makeFixture(label) {
   const repo = join(temporary, 'example')
   const source = join(repo, 'skills', 'agent', 'example')
   mkdirSync(source, { recursive: true })
+  const vendor = join(source, 'references', 'vendor', 'foreign')
+  mkdirSync(vendor, { recursive: true })
+  writeFileSync(join(vendor, 'SKILL.md'), skillText)
   mkdirSync(join(repo, 'scripts'))
   writeFileSync(join(source, 'SKILL.md'), skillText)
   copyFileSync(join(root, 'scripts', 'link-skills.ps1'), join(repo, 'scripts', 'link-skills.ps1'))
   copyFileSync(join(root, 'scripts', 'link-skills.sh'), join(repo, 'scripts', 'link-skills.sh'))
+  for (const file of ['list-skills.sh', 'list-skills.ps1']) {
+    copyFileSync(join(root, 'scripts', file), join(repo, 'scripts', file))
+  }
   return { temporary, repo, source }
 }
 
@@ -136,6 +142,7 @@ function assertCopiedInstall(fixture, destination, invoke) {
   assert.equal(readFileSync(join(destination, 'example', 'SKILL.md'), 'utf8'), skillText)
   assert.deepEqual(snapshotTree(fixture.source), before)
 
+  assert.equal(existsSync(join(destination, 'foreign')), false)
   const installed = join(destination, 'example')
   const unrelated = join(destination, 'unrelated-sentinel.txt')
   writeFileSync(join(installed, 'stale.txt'), 'stale\n')
@@ -153,6 +160,7 @@ function assertLinkedInstall(fixture, destination, invoke) {
   writeFileSync(sourceSentinel, 'keep source\n')
   const before = snapshotTree(fixture.source)
   requireSuccess(invoke(fixture, destination))
+  assert.equal(existsSync(join(destination, 'foreign')), false)
   const installed = join(destination, 'example')
   assertInstalledLink(installed, fixture.source)
 
@@ -300,5 +308,18 @@ test('Bash linker safely reinstalls copies and replaces source links', () => {
   withFixture('bash-positive', (fixture) => {
     assertCopiedInstall(fixture, join(fixture.temporary, 'installed-copy'), invokeBash)
     assertLinkedInstall(fixture, join(fixture.temporary, 'installed-link'), invokeBash)
+  })
+})
+
+
+test('both listers exclude nested vendor skills', () => {
+  withFixture('listed', ({ repo }) => {
+    for (const [program, args] of [
+      [resolveGitBash(), ['scripts/list-skills.sh']],
+      ...(process.platform === 'win32' ? [[resolvePowerShell(), ['-NoProfile', '-File', 'scripts/list-skills.ps1']]] : []),
+    ]) {
+      const result = requireSuccess(spawnSync(program, args, {cwd: repo, encoding: 'utf8'}))
+      assert.equal(result.stdout.trim(), 'skills/agent/example')
+    }
   })
 })

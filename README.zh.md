@@ -2,19 +2,17 @@
 
 [English](README.md) | 中文
 
-Demon Agent Skill 是一个可复用的 agent skills 集合，面向 Codex 兼容的 agent 工作流。
-
-这个仓库是 skill 的源仓库，不是最终安装目录。可安装 skill 放在 `skills/` 下，插件清单在 `.claude-plugin/plugin.json` 中，脚本负责列出、校验和链接 skill。
+查看 Codex、Claude Code 和 Antigravity 的[技能可见性与调用方式（英文）](docs/skill-invocation.md)及[中文版](docs/skill-invocation.zh.md)。在业务项目根目录任选一行，分别用于交互选择、安装 Roblox 组或单装视觉验收。
 
 ## 快速开始
 
-推荐使用 skills.sh 安装：
-
 ```bash
-npx skills@latest add Demon673/demon-agent-skill
+npx skills@latest add Demon673/demon-agent-skill --project
+npx skills@latest add Demon673/demon-agent-skill --project --skill 'roblox-*'
+npx skills@latest add Demon673/demon-agent-skill --project --skill compare-visuals
 ```
 
-安装后重启或刷新 agent 会话，让新 skill 进入可用列表。
+提交 `skills-lock.json`，在新检出目录运行 `npx skills@latest install --frozen-lockfile` 恢复。升级时重跑 add 并检查锁文件。跳过项目已有的同名技能。CLI 别名可能保留旧的默认调用名。保留本地 `compare-images` 调用，安装后刷新会话。
 
 ## 仓库地图
 
@@ -38,9 +36,22 @@ npx skills@latest add Demon673/demon-agent-skill
 | 路径 | 职责 |
 |---|---|
 | `skills/agent/` | 通用 Agent 工作流技能 |
+| `skills/game/` | 跨引擎数值设计与平衡验证 |
 | `skills/roblox/` | 本仓库维护的 Roblox Luau、TypeScript (roblox-ts) 与屏幕界面工作流技能 |
 | `skills/dota2/` | DOTA2 custom game 开发技能 |
 | `skills/unreal/` | Unreal Blueprint 只读分析技能 |
+
+[安装清单](.claude-plugin/marketplace.json) 提供九组。通用技能分为工程审查 `engineering`、写作 `writing`、仓库治理 `governance`、辅助工具 `utilities` 和视觉验收 `visual`。游戏开发按需选择 `game`、`roblox`、`dota2` 和 `unreal`。项目维护自己的规则、截图入口、公式、数据和引擎版本。
+
+普通文字审查使用 `prose-standard`。可单独安装 `clean-agent-instructions` 清理指令，或用 `remove-session-residue` 排查会话残留。仅在项目采用双语文档、决策记录或需要初始化这些约定时选择治理组。
+
+## 手动维护
+
+在 Windows 上准备 Git、已认证的 gh 和 Codex CLI、PowerShell 7、Node.js 22、npm、Python 3.12、ffmpeg 和 ffprobe。运行 `node scripts/maintain.mjs` 可在独立临时目录演练，保留检查结果。加 `--pr` 可在验证通过后向公共库提交维护 PR。
+
+流程读取公共仓库 main，检查上游镜像、选择性移植、Dota 快照及引擎变化。遇到待审维护 PR 或没有相关变化时跳过发布。来源不可用或验证失败时停止。合并和业务项目升级由维护者决定。
+
+若推送成功但 PR 未确认，核对留存目录及远端分支后运行 `node scripts/maintain.mjs --pr --resume <directory>`。分支变化时停止恢复。
 
 ## 文档与决策记录
 

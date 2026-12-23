@@ -1,0 +1,24 @@
+---
+name: audit-implicit-state-machines
+description: Use to trace state transitions hidden in callbacks, flags or timers, investigate races and stale events, or compare lifecycle changes against a prior audit. Pure lookups and stateless calculations are outside this scope.
+---
+
+# Audit Implicit State Machines
+
+An implicit state machine represents its current phase indirectly through flags, missing values, handles, timers, request IDs, generations, or conditions across owners. Earlier events determine which later transitions are possible. Include implicit guards and handoffs around explicit phases. Group simple registration guards with their owner; distinguish ordinary lookups and derived views from transitions.
+
+1. **Pin the baseline.** Record the source revision or snapshot, requested scope, included local edits, and settings that affect reachability. For a first or full pass, enumerate the scoped owners. For follow-up, compare against the latest compatible report and review changed owners plus callers, registrations, and configuration that can alter their transitions. Recheck affected rows when tests or runtime evidence change, even if the application code is unchanged. Carry unaffected rows forward with their last verified revision. Rebuild missing coverage; distinguish unreviewed rows from verified removals.
+2. **Trace transitions.** Follow entry points and registrations, then scan scoped code for state changes reached through callbacks, async replies, timers, or cleanup. Identify who owns the state and what it belongs to, such as a session, request, or resource. Track independently changing phases separately, such as logical closure and visual exit. For a whole-app audit, cover feature areas, shared infrastructure, and integrations; list stateful development tools separately. Account for each scoped owner with verified transitions, a reason for exclusion, or an evidence gap. Distinguish production-reachable, source-only, and unknown reachability.
+3. **Write the table.** Name the state owner alongside the flow. Use one row per event outcome; group cases that share the event, guard, destination state, and side effects. Include relevant same-state outcomes, such as discarded late replies, alongside success, rejection, replay, timeout, and teardown. Distinguish immediate effects from deferred work. Default to the user's language for headers, explanations, and the label `Unknown`; keep code identifiers unchanged. Mark each unsupported cell and name the evidence needed to resolve it. For each row, distinguish source inspection, model-checker counterexample, offline reproduction, and observation through the actual application entry point. On follow-up, match by owner and trigger before comparing guards, outcomes, and evidence; report added, changed, removed, and newly verified rows.
+4. **Escalate by risk.** Stop at the table for single-owner sequential flows unless formal verification was requested. For overlapping callbacks, retries, out-of-order messages, ownership transfer or durable side effects, follow [bounded verification](references/tla-model-checking.md). Confirm each invariant against callers. Replay counterexamples against source guards and the real entry point. If runtime access is missing, mark reproduction pending. Report bounds, discovered states, checked depth and missing actions. A clean bounded safety check does not establish eventual cleanup or an unbounded proof.
+5. **Recommend or repair.** Rank by observable impact. When authorized, reproduce the trace in a failing test, fix the owner, update the model and rerun both. Keep revision, table, model and unresolved checks together for follow-up.
+
+Example using a hypothetical popup:
+
+| Flow / owner              | Current state → Next state | Event and guard                   | Side effects                                    | Evidence                                  |
+| ------------------------- | -------------------------- | --------------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| Popup / `PopupController` | Open → Closing             | Close requested while open        | Disables popup input and starts exit animation. | Source: `Popup.ts:42`                     |
+| Popup / `PopupController` | Open → Open                | A timer from a prior close fires. | Discards the callback; the popup stays visible. | Source: `Popup.ts:57`                     |
+| Popup / `PopupController` | Closing → `Unknown`        | Host is destroyed during exit.    | `Unknown`                                       | Verify teardown while the animation runs. |
+
+Use `path:line` anchors tied to the audited revision. Name the test, model checker, or application entry point when exercised. Start with local evidence and honor the task's constraints when resolving unknowns.

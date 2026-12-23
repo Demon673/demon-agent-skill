@@ -11,12 +11,12 @@
 // briefing rules live in scripts/lib/translation-brief.mjs.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { runGit } from './lib/git.mjs'
+import { gitBlobHash, runGit } from './lib/git.mjs'
 import { isExcluded, isScopeFile, pairAnchorOfArgument, parseTranslationPairingManifest, walk } from './lib/scope.mjs'
 import { parseMarkdown, translationStructureDiff, translationStructureSignature } from './lib/markdown.mjs'
 import { parseTranslationPairingRecord, translationPairPaths } from './lib/record.mjs'
@@ -51,7 +51,7 @@ function discoverAnchors() {
     if (!file.endsWith('.i18n.yaml')) continue
     if (!existsSync(join(root, file))) continue
     const anchor = file.replace(/\.i18n\.yaml$/, '.md')
-    if (isScopeFile(anchor)) discovered.add(anchor)
+    if (isScopeFile(anchor) && !isExcluded(manifest, anchor)) discovered.add(anchor)
   }
   return [...discovered].sort()
 }
@@ -87,7 +87,7 @@ function loadPair(anchor) {
   const paths = translationPairPaths(anchor)
   const zh = paths.zh
   const meta = paths.meta
-  if (!isScopeFile(anchor) || isExcluded(manifest, anchor)) {
+  if (anchor.split('/').includes('..') || !isScopeFile(anchor) || isExcluded(manifest, anchor)) {
     return `${anchor}: not an in-scope documentation pair (docs/i18n/README.md)`
   }
   const missing = [anchor, zh, meta].filter((file) => !existsSync(join(root, file)))
@@ -98,18 +98,16 @@ function loadPair(anchor) {
   if (record === undefined) {
     return `${meta}: malformed consistency record`
   }
-  const enCurrent = readFileSync(join(root, anchor), 'utf8')
-  const zhCurrent = readFileSync(join(root, zh), 'utf8')
-  const enLast = blobText(record.sourceHash)
-  const zhLast = blobText(record.zhHash)
+  const en = readFileSync(join(root, anchor))
+  const chinese = readFileSync(join(root, zh))
   return {
     anchor,
     zh,
-    meta,
-    enDrifted: enCurrent !== enLast,
-    zhDrifted: zhCurrent !== zhLast,
-    enLast,
-    zhLast,
+    en,
+    chinese,
+    record,
+    enDrifted: gitBlobHash(en) !== record.sourceHash,
+    zhDrifted: gitBlobHash(chinese) !== record.zhHash,
   }
 }
 
@@ -177,8 +175,8 @@ function planScope(sourceLast, sourceCurrent, counterpartCurrent, direction, bot
   }
 }
 
-/** Validate a computed mechanical counterpart and write it. */
-function applyMechanical(counterpartPath, sourceCurrent, result) {
+/** Validate all splices before writing any requested counterpart. */
+function validateMechanical(counterpartPath, sourceCurrent, result) {
   const counterpartBase = basename(counterpartPath)
   const sourceBase = counterpartBase.endsWith('.zh.md')
     ? counterpartBase.replace(/\.zh\.md$/, '.md')
@@ -190,22 +188,21 @@ function applyMechanical(counterpartPath, sourceCurrent, result) {
   if (errors.length > 0) {
     throw new Error(`gen-translation-brief: computed mechanical update for ${counterpartPath} violates the pair structure: ${errors.join('; ')}`)
   }
-  writeFileSync(join(root, counterpartPath), result)
-  console.error(`gen-translation-brief: applied code-fence splice to ${counterpartPath}; review the diff, then record the pair.`)
 }
 
-/** Render (and under `--apply`, apply) the briefing for one drifted side. */
-function briefDirection(pair, direction, apply) {
+/** Load history only for a side whose bytes differ from its recorded Git blob. */
+function briefDirection(pair, direction) {
   const sourceIsEnglish = direction === 'en-to-zh'
   const sourcePath = sourceIsEnglish ? pair.anchor : pair.zh
   const counterpartPath = sourceIsEnglish ? pair.zh : pair.anchor
-  const sourceLast = sourceIsEnglish ? pair.enLast : pair.zhLast
-  const sourceCurrent = readFileSync(join(root, sourcePath), 'utf8')
-  const counterpartCurrent = readFileSync(join(root, counterpartPath), 'utf8')
+  const sourceLast = blobText(sourceIsEnglish ? pair.record.sourceHash : pair.record.zhHash)
+  const sourceCurrent = (sourceIsEnglish ? pair.en : pair.chinese).toString('utf8')
+  const counterpartCurrent = (sourceIsEnglish ? pair.chinese : pair.en).toString('utf8')
   const diff = diffTexts(sourceLast, sourceCurrent)
   const planned = planScope(sourceLast, sourceCurrent, counterpartCurrent, direction, pair.enDrifted && pair.zhDrifted)
-  if (apply && planned.mechanicalResult !== undefined) {
-    applyMechanical(counterpartPath, sourceCurrent, planned.mechanicalResult)
+  if (applyMode && planned.mechanicalResult !== undefined) {
+    validateMechanical(counterpartPath, sourceCurrent, planned.mechanicalResult)
+    updates.set(counterpartPath, planned.mechanicalResult)
   }
   return renderTranslationBrief({
     sourcePath,
@@ -237,25 +234,30 @@ if (requested.length > 0) {
 }
 
 const briefs = []
+const updates = new Map()
 const problems = []
 const skipped = []
 for (const anchor of anchors) {
   const pair = loadPair(anchor)
   if (typeof pair === 'string') {
-    if (requested.length > 0) problems.push(pair)
+    problems.push(pair)
     continue
   }
   if (!pair.enDrifted && !pair.zhDrifted) {
     if (requested.length > 0) skipped.push(`${anchor}: pair is consistent with its record — nothing to brief`)
     continue
   }
-  if (pair.enDrifted) briefs.push(briefDirection(pair, 'en-to-zh', applyMode))
-  if (pair.zhDrifted) briefs.push(briefDirection(pair, 'zh-to-en', applyMode))
+  if (pair.enDrifted) briefs.push(briefDirection(pair, 'en-to-zh'))
+  if (pair.zhDrifted) briefs.push(briefDirection(pair, 'zh-to-en'))
 }
 
 if (problems.length > 0 || skipped.length > 0) {
   for (const message of [...problems, ...skipped]) console.error(`gen-translation-brief: ${message}`)
   process.exit(2)
+}
+for (const [counterpartPath, result] of updates) {
+  writeFileSync(join(root, counterpartPath), result)
+  console.error(`gen-translation-brief: applied code-fence splice to ${counterpartPath}; review the diff, then record the pair.`)
 }
 if (briefs.length === 0) {
   console.log('gen-translation-brief: every recorded pair matches its consistency record; nothing to brief.')

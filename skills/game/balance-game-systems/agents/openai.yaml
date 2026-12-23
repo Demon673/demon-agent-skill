@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Systems Balance"
+  short_description: "Design and test combat, progression, loot and economies"
+  default_prompt: "Use $balance-game-systems to evaluate the pacing goal, compare strategies and test the proposed change."

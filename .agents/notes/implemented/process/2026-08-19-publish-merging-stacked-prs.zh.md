@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-把 [`merging-stacked-prs`](../../../../skills/agent/merging-stacked-prs/SKILL.md) 发布到 `skills/agent/` 下。它与 `resolving-merge-conflicts` 是分层关系、不重叠：`merging-stacked-prs` 通过 GitHub 原生栈 API 落地一组依赖 PR；`resolving-merge-conflicts` 逐 hunk 解决进行中的 merge/rebase 冲突。两者是上下游——栈 rebase 遇到冲突时交给逐 hunk 解决，再回到栈流程。
+把 [`merging-stacked-prs`](../../../../skills/agent/merge-stacked-changes/SKILL.md) 发布到 `skills/agent/` 下。它与 `resolving-merge-conflicts` 是分层关系、不重叠：`merging-stacked-prs` 通过 GitHub 原生栈 API 落地一组依赖 PR；`resolving-merge-conflicts` 逐 hunk 解决进行中的 merge/rebase 冲突。两者是上下游——栈 rebase 遇到冲突时交给逐 hunk 解决，再回到栈流程。
 
 ## 备选方案
 

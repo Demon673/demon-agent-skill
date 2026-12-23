@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write .agents/notes/implemented/feature/2026-08-18-add-prune-prompt-pollution.md
-2026-08-18-add-prune-prompt-pollution.md: 7d47e6f24d9dc02bec57e1f2d520ff6fac90e256
-2026-08-18-add-prune-prompt-pollution.zh.md: f117421105001924b696c82939f0082981beeb55
+2026-08-18-add-prune-prompt-pollution.md: a0bdc0a820b13aa4fdbcb15e1fac2661bf3d1055
+2026-08-18-add-prune-prompt-pollution.zh.md: fd878c312a020e33dbcd09df8c4518206b639b12

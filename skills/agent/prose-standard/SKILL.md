@@ -1,11 +1,15 @@
 ---
 name: prose-standard
-description: Use when writing, reviewing, restoring, trimming, or auditing prose — deciding where documentation or comments are required, and preserving complete contracts while removing reasoning transcripts and repetition.
+description: Use when writing or reviewing documentation, comments and other prose to decide what readers need, restore missing requirements and trim repetition without changing meaning.
 ---
 
 # Prose Standard
 
-Write enough to preserve the contract, then remove reasoning transcripts, repetition, and decoration. A **contract** is an obligation, invariant, precondition, postcondition, or compatibility promise that a caller, callee, implementer, producer, consumer, reader, or maintainer relies on. This skill owns editorial judgment and required prose coverage; follow your repository's documentation standard for placement, budgets, bilingual pairs, and documentation gates, and audit reasoning-transcript leakage — dead session citations, change narration, review choreography, hedges — with its own taxonomy. It is guidance, not a script.
+Write enough to preserve the contract, then remove repetition and decoration. A **contract** is an obligation, invariant, precondition, postcondition, or compatibility promise that a caller, callee, implementer, producer, consumer, reader, or maintainer relies on. Use the host's documentation standard for placement, budgets and translation rules.
+
+## Select the review
+
+Use this skill for ordinary coverage and clarity. For a difficult rewrite, compare the [before-and-after checks](references/editing-checks.md). A routine review stays within the requested prose. Leave dedicated audits of unpublished draft references to `remove-session-residue` and prompt cleanup to `clean-agent-instructions` when explicitly requested. Neither runs as a follow-up to this review.
 
 Treat `contract`, `boundary`, `shape`, `surface`, `seam`, `gate`, and `vocabulary` as terms to check before use, not banned words. First ask whether the exact rule, API, field set, type, validation, timing point, component split, or failure states the fact better. Keep a term when it names the exact technical subject, including caller/callee contracts and security or process boundaries.
 
@@ -15,7 +19,7 @@ Require an explicit `scope`. If it is missing, report the required input and sto
 
 Accept `mode: automatic | interactive`; default to `automatic`. Enter interactive mode only when the user explicitly requests questions or calibration. `mode` controls questions, not write authority: review and audit tasks report findings without editing; explicitly requested write, fix, or trim tasks apply clear changes.
 
-Always exclude `vendor/` from discovery, review, and edits, even when the requested scope is the whole repository. Do not follow a symlink into it. Put exclusions after inclusion globs so a later include cannot re-admit it — for example, end ripgrep commands with `--glob '!vendor/**'` and give Git commands an explicit `:(exclude)vendor/**` pathspec. If the requested scope contains only `vendor/`, report that no eligible files remain.
+Always exclude `vendor/` from discovery, review, and edits, even when the requested scope is the whole repository. Do not follow a symlink into it. Put exclusions after inclusion globs so a later include cannot re-admit it — for example, end ripgrep commands with `--glob '!**/vendor/**'` and give Git commands an explicit `:(exclude,glob)**/vendor/**` pathspec. If the requested scope contains only `vendor/`, report that no eligible files remain.
 
 Also exclude frozen archived notes from review and edits. Archived notes are frozen snapshots; inspect an exact target only to understand a historical inbound citation, never to modernize its prose or outbound links.
 
@@ -59,4 +63,4 @@ In automatic mode, apply clear edits when authorized and report genuine borderli
 
 In interactive mode, group analogous passages under the governing principle. Present two or three viable versions, recommend one, and state the factual or structural difference. Do not offer inferior distractors. Use the user's requested channel; when calibrating a change through inline comments, place the recommended provisional version in the diff and attach the alternatives to that exact line.
 
-After the user decides, distill the principle and versions into [the examples](references/examples.md), without review history or reviewer narration, and apply the learned rule to every analogous passage in scope.
+Apply agreed wording to equivalent passages in scope. Update [the examples](references/examples.md) only when the task includes maintaining this skill.

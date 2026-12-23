@@ -1,0 +1,7 @@
+interface:
+  display_name: "Clean Agent Instructions"
+  short_description: "Remove obsolete warnings without weakening constraints"
+  default_prompt: "Use $clean-agent-instructions to review the selected agent instructions for stale advice and check proposed edits against allowed and forbidden cases."
+
+policy:
+  allow_implicit_invocation: false

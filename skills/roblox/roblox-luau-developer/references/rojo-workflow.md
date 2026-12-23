@@ -5,9 +5,9 @@ Filesystem-to-Studio sync workflow for Roblox projects. Understand the project s
 ## Workflow
 
 1. Identify the entry point: find `default.project.json` or other `*.project.json`; read the Rojo tree to see which directories map to `ReplicatedStorage`, `ServerScriptService`, `StarterPlayer`, `StarterGui`, and other services; look for `wally.toml`, `pesde.toml`, `rokit.toml` (or the deprecated `aftman.toml`/`foreman.toml`), `.luaurc`, `selene.toml`, `.stylua.toml`.
-2. Separate source from generated output: edit project source outside `src/`/`Packages/`; `.rbxl`, `.rbxm`, `.rbxlx`, and `.rbxmx` change only when the user asks and names the origin; the sourcemap is Rojo's build artifact.
-3. Build the path map before changing code: infer the Studio Instance path from the project json; when changing a require path, check callers and dependents; when adding a ModuleScript, confirm Rojo maps it into the intended service.
-4. Run tools when available: `rojo sourcemap`, `wally install`, `pesde install`, `stylua --check`, `selene`, and the project's own npm/pesde/lune/rokit scripts.
+2. Follow each Rojo `$path` and check how the project builds it. Edit the authored Luau, including files under `src/` when mapped directly. For compiled output, trace back to the generator's input. Keep the sourcemap and dependency directories generated. Change `.rbxl`, `.rbxm`, `.rbxlx`, or `.rbxmx` only when the user asks and names the origin.
+3. Confirm the target Studio service and check callers before changing a require path or adding a ModuleScript.
+4. Run applicable project checks such as `rojo sourcemap`, `stylua --check`, or `selene`. Use the project's package manager (`wally install` or `pesde install`) only when the task requires restoring dependencies.
 5. State the delivery: which files sync to which Studio service, and whether the user must reconnect Rojo or Play Test in Studio.
 
 ## Toolchain notes

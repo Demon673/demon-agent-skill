@@ -5,9 +5,11 @@
 
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gitBlobHash } from './lib/git.mjs'
+import { parseTranslationPairingRecord, translationPairPaths } from './lib/record.mjs'
+import { pairAnchorOfArgument } from './lib/scope.mjs'
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const archiveRoot = join(root, '.agents/notes/archived')
@@ -23,7 +25,7 @@ function parseManifest(text) {
   const value = JSON.parse(text)
   if (Object.keys(value).sort().join(',') !== 'files,version') throw new Error('expected exactly the fields `version` and `files`')
   if (value.version !== 1) throw new Error('unsupported manifest version (expected 1)')
-  if (typeof value.files !== 'object' || value.files === null) throw new Error('`files` must be an object')
+  if (typeof value.files !== 'object' || value.files === null || Array.isArray(value.files)) throw new Error('`files` must be an object')
   const files = {}
   for (const [path, hash] of Object.entries(value.files)) {
     if (typeof hash !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(hash)) throw new Error(`invalid content hash for ${path}`)
@@ -36,15 +38,12 @@ function renderManifest(files) {
   return JSON.stringify({ version: 1, files: Object.fromEntries(Object.entries(files).sort()) }, null, 2) + '\n'
 }
 
-function readSidecarHashes(path) {
-  const out = new Map()
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
-    if (line === '' || line.startsWith('#')) continue
-    const m = /^([^:#]+\.md): ([0-9a-f]{40})$/.exec(line)
-    if (!m?.[1] || !m[2] || out.has(m[1])) return undefined
-    out.set(m[1], m[2])
+function archiveDate(path, content) {
+  const date = /^Status: implemented(?:\r?\n)+Archived: (\d{4}-\d{2}-\d{2})$/m.exec(content.toString('utf8'))?.[1]
+  if (!date || !Number.isFinite(Date.parse(date)) || !new Date(date).toISOString().startsWith(date)) {
+    errors.push(`${path}: expected Status: implemented immediately followed by a valid Archived: YYYY-MM-DD`)
   }
-  return out
+  return date
 }
 
 const args = process.argv.slice(2)
@@ -69,7 +68,7 @@ if (existsSync(manifestPath)) {
 
 if (!existsSync(join(archiveRoot, 'AGENTS.md'))) errors.push('archived/AGENTS.md is required')
 
-const artifacts = new Map() // rel -> Buffer (English side content)
+const artifacts = new Map()
 const nextFiles = { ...manifest.files }
 const added = []
 
@@ -86,46 +85,58 @@ for (const entry of readdirSync(archiveRoot, { withFileTypes: true })) {
     errors.push(`archived/${entry.name}: unknown class folder`)
     continue
   }
-  for (const file of readdirSync(join(archiveRoot, entry.name), { withFileTypes: true })) {
-    if (!file.isFile() || !file.name.endsWith('.md') || file.name.endsWith('.zh.md')) continue
-    const rel = `.agents/notes/archived/${entry.name}/${file.name}`
-    const abs = join(archiveRoot, entry.name, file.name)
-    const zh = abs.replace(/\.md$/, '.zh.md')
-    const meta = abs.replace(/\.md$/, '.i18n.yaml')
-    if (!existsSync(zh) || !existsSync(meta)) {
-      errors.push(`${rel}: archived triplet must be complete (both language files plus the .i18n.yaml record)`)
+  const folder = `.agents/notes/archived/${entry.name}`
+  const files = new Set()
+  const anchors = new Set()
+  for (const file of readdirSync(join(root, folder), { withFileTypes: true })) {
+    if (file.isFile() && file.name === '.gitkeep') continue
+    const path = `${folder}/${file.name}`
+    if (!file.isFile() || !(file.name.endsWith('.md') || file.name.endsWith('.i18n.yaml'))) {
+      errors.push(`${path}: expected a regular archived note or consistency record`)
       continue
     }
-    const content = readFileSync(abs)
-    const zhContent = readFileSync(zh)
-    const sidecar = readSidecarHashes(meta)
-    if (sidecar === undefined) {
-      errors.push(`${meta}: malformed consistency record`)
-    } else if (sidecar.size !== 2
-      || sidecar.get(file.name) !== gitBlobHash(content)
-      || sidecar.get(file.name.replace(/\.md$/, '.zh.md')) !== gitBlobHash(zhContent)) {
-      errors.push(`${meta}: consistency record must contain the current Git blob hashes of both archived sides`)
+    files.add(path)
+    anchors.add(pairAnchorOfArgument(path))
+  }
+  for (const source of anchors) {
+    const paths = translationPairPaths(source)
+    const missing = Object.values(paths).filter((path) => !files.has(path))
+    if (missing.length) {
+      errors.push(`${source}: archived triplet must be complete (missing ${missing.join(', ')})`)
+      continue
     }
-    const body = content.toString('utf8')
-    if (!/^Status: implemented$/m.test(body)) errors.push(`${rel}: archived note must retain \`Status: implemented\``)
-    if (!/^Archived: \d{4}-\d{2}-\d{2}$/m.test(body)) errors.push(`${rel}: archived note must carry an \`Archived: YYYY-MM-DD\` line`)
-    artifacts.set(rel, content)
-    const zhRel = rel.replace(/\.md$/, '.zh.md')
-    artifacts.set(zhRel, zhContent)
-    if (manifest.files[rel] === undefined) {
-      nextFiles[rel] = archiveContentHash(content)
-      nextFiles[zhRel] = archiveContentHash(zhContent)
-      added.push(rel, zhRel)
+    const en = readFileSync(join(root, source))
+    const zh = readFileSync(join(root, paths.zh))
+    const record = parseTranslationPairingRecord(readFileSync(join(root, paths.meta), 'utf8'), paths)
+    if (!record) {
+      errors.push(`${paths.meta}: malformed consistency record`)
+    } else if (record.sourceHash !== gitBlobHash(en) || record.zhHash !== gitBlobHash(zh)) {
+      errors.push(`${paths.meta}: consistency record must contain the current Git blob hashes of both archived sides`)
+    }
+    if (archiveDate(source, en) !== archiveDate(paths.zh, zh)) {
+      errors.push(`${source}: both sides must carry the same archive date`)
+    }
+    if ((manifest.files[source] === undefined) !== (manifest.files[paths.zh] === undefined)) {
+      errors.push(`${source}: partially sealed pair, recover the missing seal from a trusted baseline`)
+    }
+    for (const [path, content] of [[source, en], [paths.zh, zh]]) {
+      const hash = archiveContentHash(content)
+      artifacts.set(path, hash)
+      if (manifest.files[path] === undefined) {
+        if (!writeMode) errors.push(`${path}: unsealed artifact, run the archive gate with --write`)
+        nextFiles[path] = hash
+        added.push(path)
+      }
     }
   }
 }
 
 // Preserve every sealed path/hash and reject changed content.
 for (const [path, expected] of Object.entries(manifest.files)) {
-  const content = artifacts.get(path)
-  if (content === undefined) {
+  const hash = artifacts.get(path)
+  if (hash === undefined) {
     errors.push(`${path}: sealed artifact missing from archive`)
-  } else if (archiveContentHash(content) !== expected) {
+  } else if (hash !== expected) {
     errors.push(`${path}: sealed content hash changed`)
   }
 }
