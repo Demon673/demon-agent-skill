@@ -10,7 +10,7 @@ Status: implemented
 
 ## 决策
 
-把它吸收为 `skills/agent/` 下的 [`record-browser-gif`](../../../../skills/agent/record-browser-gif/SKILL.md)，附带通用编码器、针对性的媒体测试、上游许可证，以及本地 `agents/openai.yaml`。该 skill 使用仓库自身的构建与浏览器控制流程、全新应用状态和真实服务端行为；发布的工作流不携带宿主专属构建命令、状态根或架构引用。保留：面向用户可见 GUI 的 PR（Pull Request）的 MUST-GIF 规则、staging 与证据规则、连续视频捕获及截图回退、时序披露、`GIF_SKILL_DIR` 编码器调用方式、产物验证，以及被演示 PR head 的复查。发布使用实际托管平台的原生附件存储：GitHub 使用受支持的 `gh --attach`，其他情况使用平台上传客户端或 API，包括 Gitea 的 PR Issue 附件。完成发布需要验证正文内嵌渲染及授权读者的媒体访问。上传能力不可用时，发布保持待完成状态，已验证产物保留在本地。创建媒体专用 Git 分支需要用户明确要求。[同步决策](2026-10-30-sync-upstream-skills.md)记录上游版本。
+把它吸收为 `skills/agent/` 下的 [`record-browser-gif`](../../../../skills/agent/record-browser-gif/SKILL.md)，附带通用编码器、针对性的媒体测试、上游许可证，以及本地 `agents/openai.yaml`。该 skill 使用仓库自身的构建与浏览器控制流程、全新应用状态和真实服务端行为；发布的工作流不携带宿主专属构建命令、状态根或架构引用。[业务项目适配决策](../bug-fix/2026-12-24-consumer-skill-boundaries.md)取代所有 GUI PR 必须录制的规则，录制限于明确请求的浏览器演示。保留 staging 与证据规则、连续视频捕获及截图回退、时序披露、`GIF_SKILL_DIR` 编码器调用方式、产物验证，以及被演示 PR head 的复查。发布使用实际托管平台的原生附件存储：GitHub 使用受支持的 `gh --attach`，其他情况使用平台上传客户端或 API，包括 Gitea 的 PR Issue 附件。完成发布需要验证正文内嵌渲染及授权读者的媒体访问。上传能力不可用时，发布保持待完成状态，已验证产物保留在本地。创建媒体专用 Git 分支需要用户明确要求。[同步决策](2026-10-30-sync-upstream-skills.md)记录上游版本。
 
 ## 备选方案
 

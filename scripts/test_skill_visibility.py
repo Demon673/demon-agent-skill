@@ -60,7 +60,7 @@ class VisibilityTests(unittest.TestCase):
             self.assertEqual(groups, [
                 {"roblox-ui-developer", "roblox-luau-developer", "roblox-typescript-developer"},
                 {"audit-implicit-state-machines", "pre-push-checks"},
-                {"compare-visuals", "record-browser-gif"},
+                {"compare-visuals"}, {"record-browser-gif"},
             ])
 
     def test_visibility_flags_are_independent(self):

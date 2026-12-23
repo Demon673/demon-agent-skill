@@ -22,7 +22,8 @@ function fixture(t, gate, docs) {
     manifest[path] = ceiling
   }
   writeFileSync(join(root, 'scripts', 'doc-budgets.manifest.json'), JSON.stringify(manifest))
-  return (...args) => spawnSync(process.execPath, [cli, ...args], { cwd: root, encoding: 'utf8' })
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^git_|key|secret|token|password/i.test(key)))
+  return (...args) => spawnSync(process.execPath, [cli, ...args], { cwd: root, env, encoding: 'utf8' })
 }
 
 for (const [name, gate] of Object.entries(gates)) {

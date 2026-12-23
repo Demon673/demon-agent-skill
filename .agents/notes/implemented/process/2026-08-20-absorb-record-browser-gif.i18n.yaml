@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   node scripts/verify-translation-pairing.mjs --write .agents/notes/implemented/process/2026-08-20-absorb-record-browser-gif.md
-2026-08-20-absorb-record-browser-gif.md: 09d0a8a5afee05f0d93cb7bb7ed12be8a3dd1e65
-2026-08-20-absorb-record-browser-gif.zh.md: b586188907d560a7456e4829a82cc8e74f68fd51
+2026-08-20-absorb-record-browser-gif.md: fede8b9716efd80b3498dbb8383a35bc1ebea7b7
+2026-08-20-absorb-record-browser-gif.zh.md: 4a6e658abf395ef4a1abd0851269edbb2e9e3d9c

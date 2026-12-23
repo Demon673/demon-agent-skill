@@ -12,6 +12,8 @@ Whitespace counts let long Chinese paragraphs pass a small ceiling. A portable s
 
 The repository and standalone scaffold share the [document budget convention](../../../../docs/AGENTS.md#document-budgets). Both CLI contracts use the same examples so the scaffold can run independently. Host rules and the project's workflow govern implementation choices. Surface conflicts with platform constraints.
 
+This supersedes only the blanket GUI PR mandate in the [browser recording decision](../process/2026-08-20-absorb-record-browser-gif.md). Evidence and publication rules still apply.
+
 ## Consumer audit
 
 | Skills | Boundary checked |
@@ -25,7 +27,9 @@ The repository and standalone scaffold share the [document budget convention](..
 
 ## Alternatives considered
 
-Changing all specialist skills to manual invocation would hide useful automation without establishing its cost. Counting bytes would charge different rates for equivalent scripts.
+**Manual invocation only.** Disabling all automatic selection would hide useful automation without establishing its cost.
+
+**Byte ceilings.** The number of bytes per character varies by writing system.
 
 ## Consequences
 

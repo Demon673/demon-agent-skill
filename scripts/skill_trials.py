@@ -16,6 +16,12 @@ TASKS = {
 HOSTS = ("codex", "claude", "agy")
 
 
+def safe_env(env=os.environ):
+    return {k: v for k, v in env.items()
+            if not k.upper().startswith("GIT_")
+            and not any(part in k.upper() for part in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
+
+
 def trials(host):
     packs = ("none", "roblox", "full")
     names = sorted(p.parent.name for p in ROOT.glob("*/*/SKILL.md"))
@@ -28,25 +34,26 @@ def trials(host):
 
 
 def evidence(host, events, markers, expected):
+    catalog = {p.parent.name for p in ROOT.glob("*/*/SKILL.md")}
     answer = ""
     attempts = set()
     visible = None
     usage = {}
     model = None
     for event in events:
-        item = event.get("item", {})
+        item = event.get("item") or {}
         if item.get("type") == "agent_message":
             answer = item["text"]
         if item.get("type") == "command_execution":
             cmd = item.get("command", "").replace(chr(92), "/")
-            attempts.update(n for n in markers if n + "/SKILL.md" in cmd)
+            attempts.update(n for n in catalog if n + "/SKILL.md" in cmd)
         if "skills" in event:
-            visible = sorted(set(event["skills"]) & markers.keys())
+            visible = sorted(s for s in event["skills"] if s.rsplit(":", 1)[-1] in catalog)
         if event.get("type") == "assistant":
             for block in event["message"]["content"]:
                 if block.get("name") == "Skill":
                     skill = block["input"].get("skill")
-                    if skill in markers:
+                    if skill and skill.rsplit(":", 1)[-1] in catalog:
                         attempts.add(skill)
         answer = event.get("result", event.get("response", answer))
         usage = event.get("usage") or usage
@@ -55,21 +62,24 @@ def evidence(host, events, markers, expected):
     complete = {"codex": last.get("type") == "turn.completed",
                 "claude": last.get("type") == "result" and not last.get("is_error"),
                 "agy": last.get("status") == "SUCCESS"}
-    if not complete[host] or not isinstance(answer, str) or not answer.strip():
-        return dict(status="blocked", reason="no successful result")
+    answer = answer if isinstance(answer, str) else ""
     loaded = [name for name, tag in markers.items() if tag in answer]
     for name in loaded:
         answer = answer.replace(markers[name], "")
-    return dict(status="completed", visible=visible, attempts=sorted(attempts) if host != "agy" else None,
-                loaded=loaded, success=answer.strip().strip("`") == expected, model=model,
-                input_tokens=usage.get("input_tokens"),
-                cache_read=usage.get("cached_input_tokens", usage.get("cache_read_input_tokens",
-                                     usage.get("cache_read_tokens"))))
+    observed = dict(
+        visible=visible, attempts=sorted(attempts) if host != "agy" else None,
+        unexpected=sorted((set(visible or []) | attempts) - markers.keys()) if visible is not None or attempts else None,
+        loaded=loaded, model=model, input_tokens=usage.get("input_tokens"),
+        cache_read=usage.get("cached_input_tokens", usage.get("cache_read_input_tokens",
+                             usage.get("cache_read_tokens"))))
+    if not complete[host] or not answer.strip():
+        return dict(observed, status="blocked", reason="no successful result")
+    return dict(observed, status="completed", success=answer.strip().strip("`") == expected)
 
 
 def run(row, exe, project):
     host = row["host"]
-    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+    subprocess.run(["git", "init", "-q"], cwd=project, env=safe_env(), check=True)
     folder = ".claude" if host == "claude" else ".agents"
     markers = {}
     for name in row["entries"]:
@@ -83,26 +93,41 @@ def run(row, exe, project):
         (dest / "SKILL.md").write_text(f"{meta}\n---\n{body}\n", encoding="utf8")
     task, expected = TASKS[row["task"]]
     prompt = task + " Reply with only the value or bare property name without any explanation."
+    model = ["--model", row["requested_model"]] if row["requested_model"] else []
     if host == "claude":
         (project / "safe.json").write_text('{"disableAllHooks":true}')
         (project / "mcp.json").write_text('{"mcpServers":{}}')
-        args = ["-p", "--no-session-persistence", "--output-format", "stream-json", "--verbose",
+        args = [*model, "-p", "--no-session-persistence", "--output-format", "stream-json", "--verbose",
                 "--tools", "Skill", "--permission-mode", "dontAsk", "--strict-mcp-config",
                 "--mcp-config", "mcp.json", "--settings", "safe.json", "--setting-sources", "user,project"]
     elif host == "codex":
-        args = ["exec", "--ignore-user-config", "--no-subagents", "--ephemeral",
+        args = ["exec", *model, "--ignore-user-config", "--no-subagents", "--ephemeral",
                 "--sandbox", "read-only", "--json", "-"]
     else:
-        args = ["--sandbox", "--mode", "plan", "--output-format", "json", "--print-timeout", "50s", "--print", prompt]
-    if row["requested_model"]:
-        index = 1 if host == "codex" else 0
-        args[index:index] = ["--model", row["requested_model"]]
-    proc = subprocess.run([exe, *args], input="" if host == "agy" else prompt,
-                          encoding="utf8", capture_output=True, cwd=project, timeout=70)
-    if proc.returncode:
-        return dict(status="blocked", exit_code=proc.returncode)
-    events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
-    return evidence(host, events, markers, expected)
+        args = [*model, "--sandbox", "--mode", "plan", "--output-format", "json", "--print-timeout", "50s", "--print", prompt]
+    try:
+        proc = subprocess.run([exe, *args], input="" if host == "agy" else prompt,
+                              encoding="utf8", capture_output=True, cwd=project, timeout=70, env=safe_env())
+        raw, code = proc.stdout, proc.returncode
+    except subprocess.TimeoutExpired as exc:
+        raw, code = (exc.stdout or b"").decode("utf8", errors="replace"), None
+    events = []
+    invalid = False
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            invalid = True
+    try:
+        result = evidence(host, events, markers, expected)
+    except (AttributeError, KeyError, TypeError):
+        result, invalid = {}, True
+    if code != 0 or invalid:
+        result.pop("success", None)
+        result.update(status="blocked", exit_code=code, timed_out=code is None, invalid_output=invalid)
+    return result
 
 
 def main():
@@ -117,7 +142,7 @@ def main():
             exe = shutil.which(host + ".exe" if os.name == "nt" else host)
             if not exe:
                 parser.error(f"Missing CLI: {host}")
-            version = subprocess.check_output([exe, "--version"], text=True).strip()
+            version = subprocess.check_output([exe, "--version"], text=True, env=safe_env(), timeout=15).strip()
         for row in trials(host):
             if args.live:
                 row.update(version=version, requested_model=args.model)
